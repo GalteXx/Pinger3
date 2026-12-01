@@ -58,6 +58,7 @@ public static class ServiceCollectionExtensions
         collection.AddTransient<IEndpointsStorage, EndpointStorage>();
         collection.AddTransient<IStorageGateway, SqliteStorageGateway>();
         collection.AddTransient<IEndpointRepository, EndpointRepository>();
+        collection.AddTransient<ISettingsRepository, SettingsRepository>();
 
         collection.AddSingleton<EndpointUpdateAggregator>();
         collection.AddTransient<IEndpointUpdateNotifier>(sp => sp.GetRequiredService<EndpointUpdateAggregator>());

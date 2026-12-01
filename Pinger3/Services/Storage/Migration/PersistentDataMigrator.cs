@@ -10,7 +10,8 @@ public class PersistentDataMigrator(SqliteConnectionFactory connectionFactory)
 {
     private readonly IEnumerable<IStorageMigration> _configMigrations =
     [
-        new InitialSqliteMigration()
+        new InitialSqliteMigration(),
+        new SettingsSqliteMigration()
     ];
 
 
