@@ -10,7 +10,7 @@ public partial class PingingTargetViewModel : ObservableObject, IPingingTargetVi
     [ObservableProperty] private TimeSpan _delayBetweenRequests;
     [ObservableProperty] private string _id;
     [ObservableProperty] private bool _isActive;
-    [ObservableProperty] private bool _isPopOut;
+    [ObservableProperty] private bool _isPopout;
 
     private DateTime _lastPingTime = DateTime.Now;
 
@@ -20,7 +20,7 @@ public partial class PingingTargetViewModel : ObservableObject, IPingingTargetVi
     private bool _pingInProgress;
     [ObservableProperty] private TimeSpan _timeSinceLastRequest = TimeSpan.FromSeconds(-1);
 
-    public PingingTargetViewModel(EndpointModel model, bool isActive, bool isPopOut)
+    public PingingTargetViewModel(EndpointModel model, bool isActive, bool isPopout)
     {
         _id = model.Id;
         TimeSinceLastRequest = TimeSpan.Zero;
@@ -28,7 +28,7 @@ public partial class PingingTargetViewModel : ObservableObject, IPingingTargetVi
         Address = model.Address;
         DelayBetweenRequests = model.DelayBetweenRequests;
         IsActive = isActive;
-        IsPopOut = isPopOut;
+        IsPopout = isPopout;
     }
 
     public void UpdateFromModel(EndpointModel endpointModel)

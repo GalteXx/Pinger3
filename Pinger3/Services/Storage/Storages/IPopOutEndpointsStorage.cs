@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace Pinger3.Services;
 
-public interface IPopOutEndpointsStorage
+public interface IPopoutEndpointsStorage
 {
     Task SaveEndpointAsync(string id, CancellationToken ct);
     Task RemoveEndpointAsync(string id, CancellationToken ct);

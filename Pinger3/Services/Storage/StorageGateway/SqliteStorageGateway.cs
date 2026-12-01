@@ -9,7 +9,7 @@ using Pinger3.Models;
 namespace Pinger3.Services;
 
 public class SqliteStorageGateway(SqliteConnectionFactory connectionFactory) : IStorageGateway, IActiveEndpointsStorage,
-    IPopOutEndpointsStorage
+    IPopoutEndpointsStorage
 {
     async Task IActiveEndpointsStorage.SaveEndpointAsync(string id, CancellationToken ct)
     {
@@ -36,7 +36,7 @@ public class SqliteStorageGateway(SqliteConnectionFactory connectionFactory) : I
             yield return id;
     }
 
-    async Task IPopOutEndpointsStorage.SaveEndpointAsync(string id, CancellationToken ct)
+    async Task IPopoutEndpointsStorage.SaveEndpointAsync(string id, CancellationToken ct)
     {
         await ExecuteNonQueryCommandAsync(
             "INSERT INTO popout_endpoint (endpoint_id) VALUES (@endpoint_id)",
@@ -44,7 +44,7 @@ public class SqliteStorageGateway(SqliteConnectionFactory connectionFactory) : I
             new SqliteParameter("@endpoint_id", id));
     }
 
-    async Task IPopOutEndpointsStorage.RemoveEndpointAsync(string Id, CancellationToken ct)
+    async Task IPopoutEndpointsStorage.RemoveEndpointAsync(string Id, CancellationToken ct)
     {
         await ExecuteNonQueryCommandAsync(
             "DELETE FROM popout_endpoint WHERE endpoint_id = @endpoint_id",
@@ -52,7 +52,7 @@ public class SqliteStorageGateway(SqliteConnectionFactory connectionFactory) : I
             new SqliteParameter("@endpoint_id", Id));
     }
 
-    async IAsyncEnumerable<string> IPopOutEndpointsStorage.GetAllEndpointsAsync(
+    async IAsyncEnumerable<string> IPopoutEndpointsStorage.GetAllEndpointsAsync(
         [EnumeratorCancellation] CancellationToken ct)
     {
         var ids = QueryAsync("SELECT * FROM popout_endpoint",

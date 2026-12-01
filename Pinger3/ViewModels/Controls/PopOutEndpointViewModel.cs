@@ -4,8 +4,8 @@ using Pinger3.Models;
 
 namespace Pinger3.ViewModels.Controls;
 
-public partial class PopOutEndpointViewModel(string id, string address, string name)
-    : ObservableObject, IPopOutEndpointViewModel
+public partial class PopoutEndpointViewModel(string id, string address, string name)
+    : ObservableObject, IPopoutEndpointViewModel
 {
     [ObservableProperty] private string _address = address;
     private DateTime _lastPingTime;

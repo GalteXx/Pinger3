@@ -4,31 +4,31 @@ using System.Threading.Tasks;
 
 namespace Pinger3.Services;
 
-public class PopOutEndpointsRegistry(IPopOutEndpointsStorage storage, IPopOutEndpointsCache cache)
-    : IPopOutEndpointsRegistry
+public class PopoutEndpointsRegistry(IPopoutEndpointsStorage storage, IPopoutEndpointsCache cache)
+    : IPopoutEndpointsRegistry
 {
-    public bool IsPopOut(string id)
+    public bool IsPopout(string id)
     {
         return cache.IsStored(id);
     }
 
-    public async Task AddPopOutAsync(string id, CancellationToken ct)
+    public async Task AddPopoutAsync(string id, CancellationToken ct)
     {
-        if (IsPopOut(id))
+        if (IsPopout(id))
             return;
         await storage.SaveEndpointAsync(id, ct);
         cache.AddId(id);
     }
 
-    public async Task RemovePopOutAsync(string id, CancellationToken ct)
+    public async Task RemovePopoutAsync(string id, CancellationToken ct)
     {
-        if (!IsPopOut(id))
+        if (!IsPopout(id))
             return;
         await storage.RemoveEndpointAsync(id, ct);
         cache.RemoveId(id);
     }
 
-    public IEnumerable<string> GetPopOutIds()
+    public IEnumerable<string> GetPopoutIds()
     {
         return cache.GetAllIds();
     }

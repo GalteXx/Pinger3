@@ -13,7 +13,7 @@ public interface IPingingTargetViewModel : INotifyPropertyChanged
     TimeSpan TimeSinceLastRequest { get; }
     TimeSpan DelayBetweenRequests { get; }
     bool IsActive { get; set; }
-    bool IsPopOut { get; set; }
+    bool IsPopout { get; set; }
 
     void UpdateFromModel(EndpointModel endpointModel);
     void UpdateTimeSinceLastRequest();

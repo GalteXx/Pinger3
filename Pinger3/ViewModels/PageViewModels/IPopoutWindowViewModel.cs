@@ -7,6 +7,6 @@ namespace Pinger3.ViewModels.PageViewModels;
 public interface IPopoutWindowViewModel : INotifyPropertyChanged
 {
     bool ClickThrough { get; set; }
-    ObservableCollection<IPopOutEndpointViewModel> PingViewModels { get; }
+    ObservableCollection<IPopoutEndpointViewModel> PingViewModels { get; }
     double Opacity { get; set; }
 }

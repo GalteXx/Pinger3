@@ -4,13 +4,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Pinger3.Models;
 
-namespace Pinger3.Services.PopOut;
+namespace Pinger3.Services.Popout;
 
-public interface IPopOutManager
+public interface IPopoutManager
 {
     Task Add(string id, CancellationToken ct);
     Task Remove(string id, CancellationToken ct);
-    bool IsPopOut(string id);
+    bool IsPopout(string id);
     Task Toggle(string id, CancellationToken ct);
     IEnumerable<EndpointModel> GetEndpointModels();
 }

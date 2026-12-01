@@ -5,7 +5,7 @@ using Pinger3.ViewModels.Controls;
 
 namespace Pinger3.ViewModels.Design;
 
-public class PingingTargetViewModelDesign : IPingingTargetViewModel, IPopOutEndpointViewModel
+public class PingingTargetViewModelDesign : IPingingTargetViewModel, IPopoutEndpointViewModel
 {
     public static PingingTargetViewModelDesign Instance => new();
 
@@ -23,7 +23,7 @@ public class PingingTargetViewModelDesign : IPingingTargetViewModel, IPopOutEndp
         set { }
     }
 
-    public bool IsPopOut
+    public bool IsPopout
     {
         get => Random.Shared.Next() % 2 == 0;
         set { }

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Pinger3.Services;
 
-public interface IPopOutEndpointsCache
+public interface IPopoutEndpointsCache
 {
     IEnumerable<string> GetAllIds();
     void AddId(string id);

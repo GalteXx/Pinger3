@@ -18,7 +18,7 @@ public class MainWindowViewModelDesign : IMainWindowViewModel
     public IAsyncRelayCommand<string> TogglePingingCommand =>
         new AsyncRelayCommand<string>((_, _) => Task.CompletedTask);
 
-    public IAsyncRelayCommand<string> TogglePopOutCommand =>
+    public IAsyncRelayCommand<string> TogglePopoutCommand =>
         new AsyncRelayCommand<string>((_, _) => Task.CompletedTask);
 
     public IAsyncRelayCommand CreateNewEndpointCommand =>

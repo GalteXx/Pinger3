@@ -4,7 +4,7 @@ using Pinger3.Models;
 
 namespace Pinger3.ViewModels.Controls;
 
-public interface IPopOutEndpointViewModel : INotifyPropertyChanged
+public interface IPopoutEndpointViewModel : INotifyPropertyChanged
 {
     string Id { get; }
 

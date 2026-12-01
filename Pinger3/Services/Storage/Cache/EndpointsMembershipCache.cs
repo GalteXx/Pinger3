@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Pinger3.Services;
 
-public class EndpointsMembershipCache : IActiveEndpointsCache, IPopOutEndpointsCache
+public class EndpointsMembershipCache : IActiveEndpointsCache, IPopoutEndpointsCache
 {
     private readonly ConcurrentDictionary<string, string> _activeEndpoints = new();
     private readonly ConcurrentDictionary<string, string> _popOutEndpoints = new();
@@ -28,22 +28,22 @@ public class EndpointsMembershipCache : IActiveEndpointsCache, IPopOutEndpointsC
         return _activeEndpoints.ContainsKey(id);
     }
 
-    IEnumerable<string> IPopOutEndpointsCache.GetAllIds()
+    IEnumerable<string> IPopoutEndpointsCache.GetAllIds()
     {
         return _popOutEndpoints.Keys;
     }
 
-    void IPopOutEndpointsCache.AddId(string id)
+    void IPopoutEndpointsCache.AddId(string id)
     {
         _popOutEndpoints.TryAdd(id, id);
     }
 
-    void IPopOutEndpointsCache.RemoveId(string id)
+    void IPopoutEndpointsCache.RemoveId(string id)
     {
         _popOutEndpoints.TryRemove(id, out _);
     }
 
-    bool IPopOutEndpointsCache.IsStored(string id)
+    bool IPopoutEndpointsCache.IsStored(string id)
     {
         return _popOutEndpoints.ContainsKey(id);
     }

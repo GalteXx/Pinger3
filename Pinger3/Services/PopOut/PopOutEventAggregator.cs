@@ -4,9 +4,9 @@ using System.Threading.Tasks;
 using Pinger3.DataTypes;
 using Pinger3.Models;
 
-namespace Pinger3.Services.PopOut;
+namespace Pinger3.Services.Popout;
 
-public class PopOutEventAggregator : IPopOutEventPublisher, IPopOutEventNotifier
+public class PopoutEventAggregator : IPopoutEventPublisher, IPopoutEventNotifier
 {
     private readonly AsyncEvent<EndpointModel> _endpointAddition = new();
     private readonly AsyncEvent<string> _endpointRemoval = new();

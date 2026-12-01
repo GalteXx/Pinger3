@@ -1,12 +1,12 @@
 using Pinger3.Models;
 using Pinger3.ViewModels.Controls;
 
-namespace Pinger3.Services.PopOut.Factories;
+namespace Pinger3.Services.Popout.Factories;
 
-public class PopOutEndpointViewModelFactory
+public class PopoutEndpointViewModelFactory
 {
-    public IPopOutEndpointViewModel Create(EndpointModel model)
+    public IPopoutEndpointViewModel Create(EndpointModel model)
     {
-        return new PopOutEndpointViewModel(model.Id, model.Address, model.Name);
+        return new PopoutEndpointViewModel(model.Id, model.Address, model.Name);
     }
 }

@@ -13,7 +13,7 @@ internal class PopoutWindowViewModelDesign : IPopoutWindowViewModel
         set { }
     }
 
-    public ObservableCollection<IPopOutEndpointViewModel> PingViewModels =>
+    public ObservableCollection<IPopoutEndpointViewModel> PingViewModels =>
     [
         new PingingTargetViewModelDesign(),
         new PingingTargetViewModelDesign(),

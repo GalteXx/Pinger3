@@ -69,13 +69,13 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="PopOut">
+                <DataGridTemplateColumn Header="Popout">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <CheckBox Foreground="{DynamicResource PrimaryColor}"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                      IsChecked="{Binding IsPopOut, Mode=TwoWay}"
-                                      Command="{Binding #MainWindowInstance.DataContext.TogglePopOutCommand}"
+                                      IsChecked="{Binding IsPopout, Mode=TwoWay}"
+                                      Command="{Binding #MainWindowInstance.DataContext.TogglePopoutCommand}"
                                       CommandParameter="{Binding Id}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>

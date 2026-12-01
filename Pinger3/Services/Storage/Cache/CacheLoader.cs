@@ -4,34 +4,35 @@ using System.Threading.Tasks;
 namespace Pinger3.Services;
 
 public class CacheLoader(
-    IPopOutEndpointsCache popOutEndpointsCache,
+    IPopoutEndpointsCache popoutEndpointsCache,
     IActiveEndpointsCache activeEndpointsCache,
     IEndpointsCache endpointsCache,
-    IPopOutEndpointsStorage popOutEndpointsStorage,
+    IPopoutEndpointsStorage popoutEndpointsStorage,
     IActiveEndpointsStorage activeEndpointsStorage,
     IEndpointsStorage storage) : ICacheLoader
 {
     public async Task LoadApplicationCacheAsync(CancellationToken ct)
     {
         await LoadEndpointsCacheAsync(ct);
-        await LoadPopOutCacheAsync(ct);
+        await LoadPopoutCacheAsync(ct);
         await LoadActiveEndpointsCacheAsync(ct);
     }
 
     private async Task LoadEndpointsCacheAsync(CancellationToken ct)
     {
-        await foreach (var endpoint in storage.GetEndpointsAsync(ct)) endpointsCache.AddOrUpdateValue(endpoint);
+        await foreach (var endpoint in storage.GetEndpointsAsync(ct))
+            endpointsCache.AddOrUpdateValue(endpoint);
     }
 
-    private async Task LoadPopOutCacheAsync(CancellationToken ct)
+    private async Task LoadPopoutCacheAsync(CancellationToken ct)
     {
-        await foreach (var popoutId in popOutEndpointsStorage.GetAllEndpointsAsync(ct))
-            popOutEndpointsCache.AddId(popoutId);
+        await foreach (var popoutId in popoutEndpointsStorage.GetAllEndpointsAsync(ct))
+            popoutEndpointsCache.AddId(popoutId);
     }
 
     private async Task LoadActiveEndpointsCacheAsync(CancellationToken ct)
     {
-        await foreach (var activePopOutId in activeEndpointsStorage.GetEndpointsAsync(ct))
-            activeEndpointsCache.AddId(activePopOutId);
+        await foreach (var activePopoutId in activeEndpointsStorage.GetEndpointsAsync(ct))
+            activeEndpointsCache.AddId(activePopoutId);
     }
 }

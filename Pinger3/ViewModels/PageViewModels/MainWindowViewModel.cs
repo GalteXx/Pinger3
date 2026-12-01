@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using Pinger3.Models;
 using Pinger3.Services;
 using Pinger3.Services.Pinging;
-using Pinger3.Services.PopOut;
+using Pinger3.Services.Popout;
 using Pinger3.ViewModels.Controls;
 using Pinger3.ViewModels.Controls.Factories;
 
@@ -20,7 +20,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
     private readonly IEndpointRepository _endpointRepository;
     private readonly IPingTargetViewModelFactory _factory;
     private readonly IPingManager _pingManager;
-    private readonly IPopOutManager _popOutManager;
+    private readonly IPopoutManager _popoutManager;
     private readonly IWindowService _windowService;
     private readonly List<IDisposable> _subscriptions;
 
@@ -28,13 +28,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
     private readonly DispatcherTimer _timespanUpdateTimer;
 
     public MainWindowViewModel(IEndpointRepository endpointRepository, IPingTargetViewModelFactory factory,
-        IPingManager pingManager, IPopOutManager popOutManager, IEndpointUpdateNotifier updateNotifier,
+        IPingManager pingManager, IPopoutManager popoutManager, IEndpointUpdateNotifier updateNotifier,
         IPingUpdateNotifier pingUpdateNotifier, IWindowService windowService)
     {
         _endpointRepository = endpointRepository;
         _factory = factory;
         _pingManager = pingManager;
-        _popOutManager = popOutManager;
+        _popoutManager = popoutManager;
         _windowService = windowService;
         _timespanUpdateTimer = new DispatcherTimer(DispatcherPriority.Normal)
         {
@@ -124,9 +124,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
     }
 
     [RelayCommand]
-    private async Task TogglePopOut(string id, CancellationToken ct)
+    private async Task TogglePopout(string id, CancellationToken ct)
     {
-        await _popOutManager.Toggle(id, ct);
+        await _popoutManager.Toggle(id, ct);
     }
 
     [RelayCommand]

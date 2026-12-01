@@ -2,8 +2,8 @@
 using Pinger3.Services;
 using Pinger3.Services.Migration;
 using Pinger3.Services.Pinging;
-using Pinger3.Services.PopOut;
-using Pinger3.Services.PopOut.Factories;
+using Pinger3.Services.Popout;
+using Pinger3.Services.Popout.Factories;
 using Pinger3.ViewModels.Controls;
 using Pinger3.ViewModels.Controls.Factories;
 using Pinger3.ViewModels.PageViewModels;
@@ -21,28 +21,28 @@ public static class ServiceCollectionExtensions
         AddCacheServices(collection);
         AddStorageServices(collection);
         AddPingServices(collection);
-        AddPopOutServices(collection);
+        AddPopoutServices(collection);
 
         AddViewModels(collection);
         AddWindows(collection);
     }
 
-    private static void AddPopOutServices(IServiceCollection collection)
+    private static void AddPopoutServices(IServiceCollection collection)
     {
-        collection.AddTransient<IPopOutEndpointsStorage, SqliteStorageGateway>();
-        collection.AddTransient<IPopOutManager, PopOutManager>();
-        collection.AddSingleton<PopOutEventAggregator>();
-        collection.AddSingleton<IPopOutEventNotifier>(sp => sp.GetRequiredService<PopOutEventAggregator>());
-        collection.AddSingleton<IPopOutEventPublisher>(sp => sp.GetRequiredService<PopOutEventAggregator>());
+        collection.AddTransient<IPopoutEndpointsStorage, SqliteStorageGateway>();
+        collection.AddTransient<IPopoutManager, PopoutManager>();
+        collection.AddSingleton<PopoutEventAggregator>();
+        collection.AddSingleton<IPopoutEventNotifier>(sp => sp.GetRequiredService<PopoutEventAggregator>());
+        collection.AddSingleton<IPopoutEventPublisher>(sp => sp.GetRequiredService<PopoutEventAggregator>());
     }
 
     private static void AddCacheServices(IServiceCollection collection)
     {
-        collection.AddSingleton<IPopOutEndpointsCache, EndpointsMembershipCache>();
+        collection.AddSingleton<IPopoutEndpointsCache, EndpointsMembershipCache>();
         collection.AddSingleton<IActiveEndpointsCache, EndpointsMembershipCache>();
         collection.AddSingleton<IEndpointsCache, EndpointsCache>();
 
-        collection.AddTransient<IPopOutEndpointsRegistry, PopOutEndpointsRegistry>();
+        collection.AddTransient<IPopoutEndpointsRegistry, PopoutEndpointsRegistry>();
         collection.AddTransient<IActiveEndpointsRegistry, ActiveEndpointRegistry>();
 
         collection.AddTransient<ICacheLoader, CacheLoader>();
@@ -85,7 +85,7 @@ public static class ServiceCollectionExtensions
     private static void AddViewModels(IServiceCollection collection)
     {
         collection.AddTransient<IPingTargetViewModelFactory, PingTargetViewModelFactory>();
-        collection.AddTransient<PopOutEndpointViewModelFactory>();
+        collection.AddTransient<PopoutEndpointViewModelFactory>();
 
         collection.AddSingleton<INavigationViewModel, NavigationViewModel>();
         collection.AddTransient<IPopoutWindowViewModel, PopoutWindowViewModel>();
