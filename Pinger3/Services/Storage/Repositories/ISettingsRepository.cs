@@ -1,22 +1,13 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Pinger3.Services.Settings;
 
 namespace Pinger3.Services;
 
 public interface ISettingsRepository
 {
-    Task<string?> GetPopoutStyleAsync(CancellationToken ct);
-    Task SetPopoutStyleAsync(string value, CancellationToken ct);
+    TValue Get<TValue>(SettingDefinition<TValue> setting) where TValue : notnull;
 
-    Task<bool?> GetPopoutOpenOnStartupAsync(CancellationToken ct);
-    Task SetPopoutOpenOnStartupAsync(bool value, CancellationToken ct);
-
-    Task<double?> GetPopoutOpacityAsync(CancellationToken ct);
-    Task SetPopoutOpacityAsync(double value, CancellationToken ct);
-
-    Task<bool?> GetPopoutTopmostAsync(CancellationToken ct);
-    Task SetPopoutTopmostAsync(bool value, CancellationToken ct);
-
-    Task<bool?> GetPopoutClickthroughAsync(CancellationToken ct);
-    Task SetPopoutClickthroughAsync(bool value, CancellationToken ct);
+    Task SetAsync<TValue>(SettingDefinition<TValue> setting, TValue value, CancellationToken ct = default)
+        where TValue : notnull;
 }
