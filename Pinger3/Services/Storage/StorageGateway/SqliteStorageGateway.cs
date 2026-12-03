@@ -9,8 +9,32 @@ using Pinger3.Models;
 namespace Pinger3.Services;
 
 public class SqliteStorageGateway(SqliteConnectionFactory connectionFactory) : IStorageGateway, IActiveEndpointsStorage,
-    IPopoutEndpointsStorage
+    IPopoutEndpointsStorage, ISettingsStorageGateway
 {
+    async IAsyncEnumerable<SettingDto> ISettingsStorageGateway.GetAllSettingsAsync(
+        [EnumeratorCancellation] CancellationToken ct)
+    {
+        var settings = QueryAsync(
+            "SELECT key, value FROM setting",
+            reader => new SettingDto(reader.GetString(0), reader.GetString(1)),
+            ct);
+
+        await foreach (var dto in settings)
+            yield return dto;
+    }
+
+    async Task ISettingsStorageGateway.UpsertSettingAsync(SettingDto dto, CancellationToken ct)
+    {
+        await ExecuteNonQueryCommandAsync(
+            """
+            INSERT INTO setting (key, value) VALUES (@key, @value)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            ct,
+            new SqliteParameter("@key", dto.Key),
+            new SqliteParameter("@value", dto.Value));
+    }
+
     async Task IActiveEndpointsStorage.SaveEndpointAsync(string id, CancellationToken ct)
     {
         await ExecuteNonQueryCommandAsync(
