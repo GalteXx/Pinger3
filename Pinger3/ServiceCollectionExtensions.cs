@@ -4,6 +4,7 @@ using Pinger3.Services.Migration;
 using Pinger3.Services.Pinging;
 using Pinger3.Services.Popout;
 using Pinger3.Services.Popout.Factories;
+using Pinger3.Services.Settings;
 using Pinger3.ViewModels.Controls;
 using Pinger3.ViewModels.Controls.Factories;
 using Pinger3.ViewModels.PageViewModels;
@@ -41,6 +42,7 @@ public static class ServiceCollectionExtensions
         collection.AddSingleton<IPopoutEndpointsCache, EndpointsMembershipCache>();
         collection.AddSingleton<IActiveEndpointsCache, EndpointsMembershipCache>();
         collection.AddSingleton<IEndpointsCache, EndpointsCache>();
+        collection.AddSingleton<ISettingsCache, SettingsCache>();
 
         collection.AddTransient<IPopoutEndpointsRegistry, PopoutEndpointsRegistry>();
         collection.AddTransient<IActiveEndpointsRegistry, ActiveEndpointRegistry>();
@@ -55,14 +57,23 @@ public static class ServiceCollectionExtensions
 
         collection.AddTransient<PersistentDataMigrator>();
 
+        collection.AddSingleton<SettingsRegistry>();
+
         collection.AddTransient<IEndpointsStorage, EndpointStorage>();
         collection.AddTransient<IStorageGateway, SqliteStorageGateway>();
         collection.AddTransient<IEndpointRepository, EndpointRepository>();
+
+        collection.AddTransient<ISettingsStorageGateway, SqliteStorageGateway>();
+        collection.AddTransient<ISettingsStorage, SettingsStorage>();
         collection.AddTransient<ISettingsRepository, SettingsRepository>();
 
         collection.AddSingleton<EndpointUpdateAggregator>();
         collection.AddTransient<IEndpointUpdateNotifier>(sp => sp.GetRequiredService<EndpointUpdateAggregator>());
         collection.AddTransient<IEndpointUpdatePublisher>(sp => sp.GetRequiredService<EndpointUpdateAggregator>());
+
+        collection.AddSingleton<SettingUpdateAggregator>();
+        collection.AddSingleton<ISettingUpdateNotifier>(sp => sp.GetRequiredService<SettingUpdateAggregator>());
+        collection.AddSingleton<ISettingUpdatePublisher>(sp => sp.GetRequiredService<SettingUpdateAggregator>());
     }
 
     private static void AddPingServices(IServiceCollection collection)
