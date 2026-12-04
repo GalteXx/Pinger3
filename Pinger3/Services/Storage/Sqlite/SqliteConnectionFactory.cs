@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using Microsoft.Data.Sqlite;
 
-namespace Pinger3.Services;
+namespace Pinger3.Services.Storage.Sqlite;
 
-public class SqliteConnectionFactory
+public sealed class SqliteConnectionFactory
 {
     private readonly string _directoryPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -15,7 +15,8 @@ public class SqliteConnectionFactory
         Directory.CreateDirectory(_directoryPath);
         var connectionString = new SqliteConnectionStringBuilder
         {
-            DataSource = Path.Combine(_directoryPath, "Pinger3.sqlite")
+            DataSource = Path.Combine(_directoryPath, "Pinger3.sqlite"),
+            ForeignKeys = true
         }.ToString();
         return new SqliteConnection(connectionString);
     }
