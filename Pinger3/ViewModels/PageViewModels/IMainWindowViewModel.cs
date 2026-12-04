@@ -13,6 +13,6 @@ public interface IMainWindowViewModel
     public IAsyncRelayCommand<string> TogglePopoutCommand { get; }
 
     public IAsyncRelayCommand CreateNewEndpointCommand { get; }
-    
+
     public IRelayCommand<string> EditEndpointCommand { get; }
 }

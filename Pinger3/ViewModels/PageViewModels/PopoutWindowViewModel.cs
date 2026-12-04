@@ -60,10 +60,10 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
                 GetValueOrDefault(pingUpdated.Id)?.OnPingReceived(pingUpdated);
                 return ValueTask.CompletedTask;
             }),
-            popoutEventNotifier.SubscribeToAddition ((model, _) =>
+            popoutEventNotifier.SubscribeToAddition((model, _) =>
             {
                 PingViewModels.Add(factory.Create(model));
-                return  ValueTask.CompletedTask;
+                return ValueTask.CompletedTask;
             }),
             popoutEventNotifier.SubscribeToRemoval((id, _) =>
             {

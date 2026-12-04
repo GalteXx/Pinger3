@@ -11,19 +11,18 @@ namespace Pinger3.ViewModels.PageViewModels;
 public partial class EndpointEditorViewModel(IEndpointRepository endpointRepository)
     : ObservableObject, IEndpointEditorViewModel
 {
+    [ObservableProperty] private string _endpointAddress = string.Empty;
     private string _endpointId = string.Empty;
+
+    [ObservableProperty] private string _endpointName = string.Empty;
+
+    [ObservableProperty] private TimeSpan _endpointRequestDelay = TimeSpan.Zero;
 
     public string EndpointId
     {
         get => _endpointId;
         private set => SetProperty(ref _endpointId, value);
     }
-
-    [ObservableProperty] private string _endpointName = string.Empty;
-
-    [ObservableProperty] private string _endpointAddress = string.Empty;
-
-    [ObservableProperty] private TimeSpan _endpointRequestDelay = TimeSpan.Zero;
 
     public void SetEndpointModel(EndpointModel model)
     {
@@ -32,6 +31,8 @@ public partial class EndpointEditorViewModel(IEndpointRepository endpointReposit
         EndpointAddress = model.Address;
         EndpointRequestDelay = model.DelayBetweenRequests;
     }
+
+    public event EventHandler? OperationFinished;
 
     [RelayCommand]
     private async Task EditEndpoint(CancellationToken ct)
@@ -50,9 +51,7 @@ public partial class EndpointEditorViewModel(IEndpointRepository endpointReposit
         OnOperationFinished();
     }
 
-    public event EventHandler? OperationFinished;
-
-    protected void OnOperationFinished()
+    private void OnOperationFinished()
     {
         OperationFinished?.Invoke(this, EventArgs.Empty);
     }

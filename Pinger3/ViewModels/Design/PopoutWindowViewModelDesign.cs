@@ -26,6 +26,6 @@ internal class PopoutWindowViewModelDesign : IPopoutWindowViewModel
         get => 1;
         set { }
     }
-    
+
     public event PropertyChangedEventHandler? PropertyChanged;
 }

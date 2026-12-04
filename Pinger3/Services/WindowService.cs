@@ -32,6 +32,5 @@ public class WindowService(IServiceProvider serviceProvider) : IWindowService
     {
         var window = serviceProvider.GetRequiredService<PopoutWindow>();
         window.IsVisible = !window.IsVisible;
-        
     }
 }

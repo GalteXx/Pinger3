@@ -12,8 +12,8 @@
     <Design.PreviewWith>
         <StackPanel Orientation="Vertical">
             <controls:PingDisplay AddressName="Name" Address="112" />
-            <controls:PingDisplay AddressName="Name" Address="112" Classes="CompactPing"/>
-            <controls:PingDisplay AddressName="Name" Address="112" Classes="ResponseTimeOnly"/>
+            <controls:PingDisplay AddressName="Name" Address="112" Classes="CompactPing" />
+            <controls:PingDisplay AddressName="Name" Address="112" Classes="ResponseTimeOnly" />
         </StackPanel>
     </Design.PreviewWith>
 

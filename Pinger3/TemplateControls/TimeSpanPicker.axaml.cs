@@ -1,6 +1,5 @@
 using System;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 
@@ -23,6 +22,8 @@ public class TimeSpanPicker : TemplatedControl
 
     public static readonly StyledProperty<int> MillisecondsProperty =
         AvaloniaProperty.Register<TimeSpanPicker, int>(nameof(Milliseconds));
+
+    private bool _updating;
 
     public TimeSpan Value
     {
@@ -53,8 +54,6 @@ public class TimeSpanPicker : TemplatedControl
         get => GetValue(MillisecondsProperty);
         set => SetValue(MillisecondsProperty, value);
     }
-
-    private bool _updating;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

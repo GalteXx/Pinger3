@@ -32,9 +32,10 @@ public class EndpointEditorViewModelDesign : IEndpointEditorViewModel
         set { }
     }
 
-    public IAsyncRelayCommand EditEndpointCommand 
+    public IAsyncRelayCommand EditEndpointCommand
         => new AsyncRelayCommand(_ => Task.CompletedTask);
-    public IAsyncRelayCommand DeleteEndpointCommand 
+
+    public IAsyncRelayCommand DeleteEndpointCommand
         => new AsyncRelayCommand(_ => Task.CompletedTask);
 
     public void SetEndpointModel(EndpointModel model)
