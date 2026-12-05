@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Pinger3.Services.Migration;
 
-public class SettingsSqliteMigration : IStorageMigration
+public sealed class SettingsSqliteMigration : IStorageMigration
 {
     public int FromVersion => 1;
     public int ToVersion => 2;
@@ -12,6 +12,15 @@ public class SettingsSqliteMigration : IStorageMigration
     {
         await using var transaction = (SqliteTransaction)await connection.BeginTransactionAsync();
 
+        await CreateSettingsTableAsync(connection, transaction);
+        await FixForeignKeysAsync(connection, transaction);
+        await UpdateSqliteVersionAsync(connection, transaction);
+
+        await transaction.CommitAsync();
+    }
+
+    private static async Task CreateSettingsTableAsync(SqliteConnection connection, SqliteTransaction transaction)
+    {
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
@@ -21,12 +30,27 @@ public class SettingsSqliteMigration : IStorageMigration
                               );
                               """;
         await command.ExecuteNonQueryAsync();
+    }
 
+    private static async Task FixForeignKeysAsync(SqliteConnection connection, SqliteTransaction transaction)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+                              DELETE FROM active_endpoint
+                              WHERE endpoint_id NOT IN (SELECT id FROM endpoint);
+
+                              DELETE FROM popout_endpoint
+                              WHERE endpoint_id NOT IN (SELECT id FROM endpoint);
+                              """;
+        await command.ExecuteNonQueryAsync();
+    }
+
+    private async Task UpdateSqliteVersionAsync(SqliteConnection connection, SqliteTransaction transaction)
+    {
         await using var versionCommand = connection.CreateCommand();
         versionCommand.Transaction = transaction;
         versionCommand.CommandText = $"PRAGMA user_version = {ToVersion}";
         await versionCommand.ExecuteNonQueryAsync();
-
-        await transaction.CommitAsync();
     }
 }
