@@ -7,7 +7,6 @@ using Pinger3.Services.Popout;
 using Pinger3.Services.Popout.Factories;
 using Pinger3.Services.Settings;
 using Pinger3.Services.Storage.Sqlite;
-using Pinger3.ViewModels.Controls;
 using Pinger3.ViewModels.Controls.Factories;
 using Pinger3.ViewModels.PageViewModels;
 using Pinger3.Views;
@@ -122,7 +121,6 @@ public static class ServiceCollectionExtensions
         collection.AddTransient<IPingTargetViewModelFactory, PingTargetViewModelFactory>();
         collection.AddTransient<PopoutEndpointViewModelFactory>();
 
-        collection.AddSingleton<INavigationViewModel, NavigationViewModel>();
         collection.AddTransient<IPopoutWindowViewModel, PopoutWindowViewModel>();
         collection.AddTransient<IMainWindowViewModel, MainWindowViewModel>();
         collection.AddScoped<IEndpointEditorViewModel, EndpointEditorViewModel>();

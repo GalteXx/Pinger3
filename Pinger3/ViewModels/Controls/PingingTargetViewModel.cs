@@ -6,30 +6,35 @@ namespace Pinger3.ViewModels.Controls;
 
 public partial class PingingTargetViewModel : ObservableObject, IPingingTargetViewModel
 {
-    [ObservableProperty] private string _address = string.Empty;
-    [ObservableProperty] private TimeSpan _delayBetweenRequests;
-    [ObservableProperty] private string _id;
-    [ObservableProperty] private bool _isActive;
-    [ObservableProperty] private bool _isPopout;
-
     private DateTime _lastPingTime = DateTime.Now;
 
-    [ObservableProperty] private string _name = string.Empty;
-    [ObservableProperty] private TimeSpan _ping;
-
     private bool _pingInProgress;
-    [ObservableProperty] private TimeSpan _timeSinceLastRequest = TimeSpan.FromSeconds(-1);
 
     public PingingTargetViewModel(EndpointModel model, bool isActive, bool isPopout)
     {
-        _id = model.Id;
-        TimeSinceLastRequest = TimeSpan.Zero;
+        Id = model.Id;
         Name = model.Name;
         Address = model.Address;
         DelayBetweenRequests = model.DelayBetweenRequests;
         IsActive = isActive;
         IsPopout = isPopout;
     }
+
+    [ObservableProperty] public partial string Address { get; private set; }
+
+    [ObservableProperty] public partial TimeSpan DelayBetweenRequests { get; private set; }
+
+    [ObservableProperty] public partial string Id { get; private set; }
+
+    [ObservableProperty] public partial bool IsActive { get; set; }
+
+    [ObservableProperty] public partial bool IsPopout { get; set; }
+
+    [ObservableProperty] public partial string Name { get; private set; }
+
+    [ObservableProperty] public partial TimeSpan Ping { get; private set; } = TimeSpan.FromSeconds(-1);
+
+    [ObservableProperty] public partial TimeSpan TimeSinceLastRequest { get; private set; } = TimeSpan.FromSeconds(-1);
 
     public void UpdateFromModel(EndpointModel endpointModel)
     {

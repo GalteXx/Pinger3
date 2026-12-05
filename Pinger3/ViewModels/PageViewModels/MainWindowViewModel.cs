@@ -65,6 +65,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
 
     public void Dispose()
     {
+        _timespanUpdateTimer.Stop();
         foreach (var subscription in _subscriptions)
             subscription.Dispose();
     }

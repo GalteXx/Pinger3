@@ -28,7 +28,7 @@ public class WindowService(IServiceProvider serviceProvider) : IWindowService
         window.Show();
     }
 
-    public void TogglePopoutWidgedVisibility()
+    public void TogglePopoutWidgetVisibility()
     {
         var window = serviceProvider.GetRequiredService<PopoutWindow>();
         window.IsVisible = !window.IsVisible;

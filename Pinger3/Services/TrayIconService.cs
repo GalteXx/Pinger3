@@ -62,7 +62,7 @@ public sealed class TrayIconService : IDisposable
 
     private void OnTrayIconClicked(object? sender, EventArgs e)
     {
-        _windowService.TogglePopoutWidgedVisibility();
+        _windowService.TogglePopoutWidgetVisibility();
     }
 
     public void Show()
