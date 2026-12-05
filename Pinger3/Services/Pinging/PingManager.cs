@@ -8,7 +8,7 @@ namespace Pinger3.Services.Pinging;
 
 public sealed class PingManager : IPingManager, IDisposable
 {
-    private readonly IActiveEndpointsRegistry _activeEndpointsRegistry;
+    private readonly IEndpointMembershipRegistry<ActiveEndpoint> _activeEndpointsRegistry;
     private readonly IEndpointRuntimeFactory _factory;
     private readonly IEndpointRepository _repository;
     private readonly IPingScheduler _scheduler;
@@ -18,7 +18,7 @@ public sealed class PingManager : IPingManager, IDisposable
 
     public PingManager(IPingScheduler scheduler, IEndpointRuntimeFactory factory, IEndpointRepository repository,
         EndpointUpdateResolver updateResolver, IEndpointUpdateNotifier updateNotifier,
-        IActiveEndpointsRegistry activeEndpointsRegistry)
+        IEndpointMembershipRegistry<ActiveEndpoint> activeEndpointsRegistry)
     {
         _scheduler = scheduler;
         _factory = factory;
@@ -28,7 +28,7 @@ public sealed class PingManager : IPingManager, IDisposable
         _subscriptions =
         [
             updateNotifier.SubscribeToUpdate(async (model, ct) => await OnPingModelUpdated(model, ct)),
-            updateNotifier.SubscribeToDeletion((id, _) => OnPingModelRemoved(id))
+            updateNotifier.SubscribeToDeletion(async (id, ct) => await OnPingModelRemovedAsync(id, ct))
         ];
     }
 
@@ -52,24 +52,24 @@ public sealed class PingManager : IPingManager, IDisposable
         if (model == null)
             return;
         var runtime = await _factory.CreateRuntimeAsync(model, ct);
-        await _activeEndpointsRegistry.ActivateAsync(id, ct);
+        await _activeEndpointsRegistry.AddAsync(id, ct);
         _scheduler.AddToSchedule(runtime);
     }
 
     public async Task RemoveEndpoint(string id, CancellationToken ct)
     {
-        await _activeEndpointsRegistry.DeactivateAsync(id, ct);
+        await _activeEndpointsRegistry.RemoveAsync(id, ct);
         _scheduler.RemoveFromSchedule(id);
     }
 
     public bool IsRunning(string id)
     {
-        return _activeEndpointsRegistry.IsActive(id);
+        return _activeEndpointsRegistry.Contains(id);
     }
 
     private async Task OnPingModelUpdated(EndpointModel model, CancellationToken ct)
     {
-        if (!_activeEndpointsRegistry.IsActive(model.Id))
+        if (!_activeEndpointsRegistry.Contains(model.Id))
             return;
 
         var update = await _updateResolver.ResolveAsync(model, ct);
@@ -78,11 +78,12 @@ public sealed class PingManager : IPingManager, IDisposable
         _scheduler.UpdateInSchedule(model.Id, update);
     }
 
-    private ValueTask OnPingModelRemoved(string id)
+    private async Task OnPingModelRemovedAsync(string id, CancellationToken ct)
     {
-        if (!_activeEndpointsRegistry.IsActive(id))
-            return ValueTask.CompletedTask;
+        if (!_activeEndpointsRegistry.Contains(id))
+            return;
+
+        await _activeEndpointsRegistry.RemoveAsync(id, ct);
         _scheduler.RemoveFromSchedule(id);
-        return ValueTask.CompletedTask;
     }
 }

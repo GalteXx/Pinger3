@@ -9,12 +9,12 @@ namespace Pinger3.Services.Popout;
 
 public sealed class PopoutManager : IPopoutManager, IDisposable
 {
-    private readonly IPopoutEndpointsRegistry _registry;
     private readonly IPopoutEventPublisher _eventPublisher;
+    private readonly IEndpointMembershipRegistry<PopoutEndpoint> _registry;
     private readonly IEndpointRepository _repository;
     private readonly List<IDisposable> _subscriptions;
 
-    public PopoutManager(IEndpointRepository repository, IPopoutEndpointsRegistry registry,
+    public PopoutManager(IEndpointRepository repository, IEndpointMembershipRegistry<PopoutEndpoint> registry,
         IEndpointUpdateNotifier updateNotifier, IPopoutEventPublisher eventPublisher)
     {
         _repository = repository;
@@ -22,7 +22,7 @@ public sealed class PopoutManager : IPopoutManager, IDisposable
         _eventPublisher = eventPublisher;
         _subscriptions =
         [
-            updateNotifier.SubscribeToDeletion(async (id, token) => await registry.RemovePopoutAsync(id, token))
+            updateNotifier.SubscribeToDeletion(async (id, token) => await registry.RemoveAsync(id, token))
         ];
     }
 
@@ -34,7 +34,7 @@ public sealed class PopoutManager : IPopoutManager, IDisposable
 
     public async Task Add(string id, CancellationToken ct)
     {
-        if (_registry.IsPopout(id))
+        if (_registry.Contains(id))
             return;
         var endpoint = _repository.GetEndpoint(id);
 
@@ -53,7 +53,7 @@ public sealed class PopoutManager : IPopoutManager, IDisposable
 
     public IEnumerable<EndpointModel> GetEndpointModels()
     {
-        return _registry.GetPopoutIds().Select(id => _repository.GetEndpoint(id)).OfType<EndpointModel>();
+        return _registry.GetAllIds().Select(id => _repository.GetEndpoint(id)).OfType<EndpointModel>();
     }
 
     public async Task Remove(string id, CancellationToken ct)
@@ -63,18 +63,18 @@ public sealed class PopoutManager : IPopoutManager, IDisposable
 
     public bool IsPopout(string id)
     {
-        return _registry.IsPopout(id);
+        return _registry.Contains(id);
     }
 
     private async Task OnEndpointAdded(EndpointModel model, CancellationToken ct)
     {
-        await _registry.AddPopoutAsync(model.Id, ct);
+        await _registry.AddAsync(model.Id, ct);
         await _eventPublisher.PublishAdditionAsync(model, ct);
     }
 
     private async Task OnEndpointRemoved(string id, CancellationToken ct)
     {
-        await _registry.RemovePopoutAsync(id, ct);
+        await _registry.RemoveAsync(id, ct);
         await _eventPublisher.PublishRemovalAsync(id, ct);
     }
 }

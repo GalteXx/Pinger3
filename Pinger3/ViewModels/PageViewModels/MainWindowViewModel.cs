@@ -21,11 +21,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
     private readonly IPingTargetViewModelFactory _factory;
     private readonly IPingManager _pingManager;
     private readonly IPopoutManager _popoutManager;
-    private readonly IWindowService _windowService;
     private readonly List<IDisposable> _subscriptions;
 
     private readonly TimeSpan _timerIntervalMs = TimeSpan.FromMilliseconds(10);
     private readonly DispatcherTimer _timespanUpdateTimer;
+    private readonly IWindowService _windowService;
 
     public MainWindowViewModel(IEndpointRepository endpointRepository, IPingTargetViewModelFactory factory,
         IPingManager pingManager, IPopoutManager popoutManager, IEndpointUpdateNotifier updateNotifier,
@@ -134,8 +134,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
     {
         await _pingManager.ToggleEndpointPingingAsync(id, ct);
         var vm = Endpoints.FirstOrDefault(vm => vm.Id == id);
-        if (vm == null)
-            return;
-        vm.IsActive = _pingManager.IsRunning(id);
+        vm?.IsActive = _pingManager.IsRunning(id);
     }
 }

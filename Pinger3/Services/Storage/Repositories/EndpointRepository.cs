@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -6,51 +7,42 @@ using Pinger3.Models;
 namespace Pinger3.Services;
 
 public sealed class EndpointRepository(
-    IEndpointsStorage storage,
-    IEndpointsCache cache,
+    IEntityStorage<EndpointModel> storage,
+    ICreatableEntityStorage<EndpointModel, NewEndpoint> creatableStorage,
+    IEntityCache<EndpointModel> cache,
     IEndpointUpdatePublisher updatePublisher) : IEndpointRepository
 {
+    private static readonly NewEndpoint DefaultEndpoint = new("New Endpoint", "localhost", TimeSpan.FromSeconds(15));
+
     public IEnumerable<EndpointModel> GetEndpoints()
     {
-        return cache.GetAllEndpoints();
-    }
-
-    public async Task AddEndpointAsync(EndpointModel endpoint, CancellationToken ct)
-    {
-        await storage.AddEndpointAsync(endpoint, ct);
-        cache.AddOrUpdateValue(endpoint);
-        await OnEndpointUpdated(endpoint);
+        return cache.GetAll();
     }
 
     public async Task<EndpointModel> CreateNewEndpointAsync(CancellationToken ct)
     {
-        var model = await storage.CreateNewEndpointAsync(ct);
-        cache.AddOrUpdateValue(model);
-        await OnEndpointUpdated(model);
+        var model = await creatableStorage.CreateAsync(DefaultEndpoint, ct);
+        cache.Upsert(model);
+        await updatePublisher.PublishUpdateAsync(model, ct);
         return model;
     }
 
     public async Task EditEndpointAsync(EndpointModel endpoint, CancellationToken ct)
     {
-        await storage.EditEndpointAsync(endpoint, ct);
-        cache.AddOrUpdateValue(endpoint);
-        await OnEndpointUpdated(endpoint);
+        await storage.UpsertAsync(endpoint, ct);
+        cache.Upsert(endpoint);
+        await updatePublisher.PublishUpdateAsync(endpoint, ct);
     }
 
     public async Task DeleteEndpointAsync(string id, CancellationToken ct)
     {
-        await storage.DeleteEndpointAsync(id, ct);
+        await storage.DeleteAsync(id, ct);
         cache.Remove(id);
         await updatePublisher.PublishDeletionAsync(id, ct);
     }
 
     public EndpointModel? GetEndpoint(string id)
     {
-        return cache.GetValueOrDefault(id);
-    }
-
-    private async Task OnEndpointUpdated(EndpointModel model)
-    {
-        await updatePublisher.PublishUpdateAsync(model);
+        return cache.GetOrDefault(id);
     }
 }
