@@ -7,14 +7,17 @@ using Pinger3.Services.Settings;
 namespace Pinger3.Services;
 
 public sealed class SettingsRepository(
-    ISettingsStorage storage,
-    ISettingsCache cache,
+    IEntityStorage<SettingEntry> storage,
+    IEntityCache<SettingEntry> cache,
     ISettingUpdatePublisher updatePublisher) : ISettingsRepository
 {
     public TValue Get<TValue>(SettingDefinition<TValue> setting) where TValue : notnull
     {
         ArgumentNullException.ThrowIfNull(setting);
-        return cache.GetOrDefault(setting);
+
+        return cache.TryGet(setting.Key, out var entry) && entry is SettingEntry<TValue> typed
+            ? typed.Value
+            : setting.DefaultValue;
     }
 
     public async Task SetAsync<TValue>(
@@ -31,11 +34,12 @@ public sealed class SettingsRepository(
                 value,
                 $"Value '{value}' is not valid for setting '{setting.Key}'.");
 
-        if (cache.TryGetValue(setting, out var current) && EqualityComparer<TValue>.Default.Equals(current, value))
+        if (EqualityComparer<TValue>.Default.Equals(Get(setting), value))
             return;
 
-        await storage.SaveSettingAsync(setting, value, ct);
-        cache.Set(setting, value);
+        var entry = new SettingEntry<TValue>(setting, value);
+        await storage.UpsertAsync(entry, ct);
+        cache.Upsert(entry);
         await updatePublisher.PublishUpdateAsync(setting, value, ct);
     }
 }

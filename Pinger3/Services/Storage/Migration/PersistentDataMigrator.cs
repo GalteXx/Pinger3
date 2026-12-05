@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
+using Pinger3.Services.Storage.Sqlite;
 
 namespace Pinger3.Services.Migration;
 
