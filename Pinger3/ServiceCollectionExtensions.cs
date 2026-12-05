@@ -1,10 +1,12 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Pinger3.Models;
 using Pinger3.Services;
 using Pinger3.Services.Migration;
 using Pinger3.Services.Pinging;
 using Pinger3.Services.Popout;
 using Pinger3.Services.Popout.Factories;
 using Pinger3.Services.Settings;
+using Pinger3.Services.Storage.Sqlite;
 using Pinger3.ViewModels.Controls;
 using Pinger3.ViewModels.Controls.Factories;
 using Pinger3.ViewModels.PageViewModels;
@@ -19,7 +21,6 @@ public static class ServiceCollectionExtensions
         collection.AddSingleton<IWindowService, WindowService>();
         collection.AddSingleton<TrayIconService>();
 
-        AddCacheServices(collection);
         AddStorageServices(collection);
         AddPingServices(collection);
         AddPopoutServices(collection);
@@ -30,41 +31,27 @@ public static class ServiceCollectionExtensions
 
     private static void AddPopoutServices(IServiceCollection collection)
     {
-        collection.AddTransient<IPopoutEndpointsStorage, SqliteStorageGateway>();
         collection.AddTransient<IPopoutManager, PopoutManager>();
         collection.AddSingleton<PopoutEventAggregator>();
         collection.AddSingleton<IPopoutEventNotifier>(sp => sp.GetRequiredService<PopoutEventAggregator>());
         collection.AddSingleton<IPopoutEventPublisher>(sp => sp.GetRequiredService<PopoutEventAggregator>());
     }
 
-    private static void AddCacheServices(IServiceCollection collection)
-    {
-        collection.AddSingleton<IPopoutEndpointsCache, EndpointsMembershipCache>();
-        collection.AddSingleton<IActiveEndpointsCache, EndpointsMembershipCache>();
-        collection.AddSingleton<IEndpointsCache, EndpointsCache>();
-        collection.AddSingleton<ISettingsCache, SettingsCache>();
-
-        collection.AddTransient<IPopoutEndpointsRegistry, PopoutEndpointsRegistry>();
-        collection.AddTransient<IActiveEndpointsRegistry, ActiveEndpointRegistry>();
-
-        collection.AddTransient<ICacheLoader, CacheLoader>();
-    }
-
     private static void AddStorageServices(IServiceCollection collection)
     {
         collection.AddTransient<SqliteConnectionFactory>();
-        collection.AddTransient<EndpointModelFactory>();
-
+        collection.AddTransient<SqliteExecutor>();
         collection.AddTransient<PersistentDataMigrator>();
+        collection.AddTransient<ICacheLoader, CacheLoader>();
 
         collection.AddSingleton<SettingsRegistry>();
 
-        collection.AddTransient<IEndpointsStorage, EndpointStorage>();
-        collection.AddTransient<IStorageGateway, SqliteStorageGateway>();
-        collection.AddTransient<IEndpointRepository, EndpointRepository>();
+        collection.AddSqliteCreatableEntity<EndpointModel, NewEndpoint, EndpointSqliteDescriptor>();
+        collection.AddSqliteMembership<ActiveEndpoint>("active_endpoint");
+        collection.AddSqliteMembership<PopoutEndpoint>("popout_endpoint");
+        collection.AddSqliteEntity<SettingEntry, SettingSqliteDescriptor>();
 
-        collection.AddTransient<ISettingsStorageGateway, SqliteStorageGateway>();
-        collection.AddTransient<ISettingsStorage, SettingsStorage>();
+        collection.AddTransient<IEndpointRepository, EndpointRepository>();
         collection.AddTransient<ISettingsRepository, SettingsRepository>();
 
         collection.AddSingleton<EndpointUpdateAggregator>();
@@ -74,6 +61,43 @@ public static class ServiceCollectionExtensions
         collection.AddSingleton<SettingUpdateAggregator>();
         collection.AddSingleton<ISettingUpdateNotifier>(sp => sp.GetRequiredService<SettingUpdateAggregator>());
         collection.AddSingleton<ISettingUpdatePublisher>(sp => sp.GetRequiredService<SettingUpdateAggregator>());
+    }
+
+    private static IServiceCollection AddSqliteEntity<TEntity, TDescriptor>(this IServiceCollection collection)
+        where TEntity : class, IKeyedEntity
+        where TDescriptor : class, ISqliteEntityDescriptor<TEntity>
+    {
+        collection.AddSingleton<IEntityCache<TEntity>, InMemoryEntityCache<TEntity>>();
+        collection.AddTransient<ISqliteEntityDescriptor<TEntity>, TDescriptor>();
+        collection.AddTransient<IEntityStorage<TEntity>, SqliteEntityStorage<TEntity>>();
+        collection.AddTransient<IEntityCacheLoader, EntityCacheLoader<TEntity>>();
+        return collection;
+    }
+
+    private static IServiceCollection AddSqliteCreatableEntity<TEntity, TDraft, TDescriptor>(
+        this IServiceCollection collection)
+        where TEntity : class, IKeyedEntity
+        where TDescriptor : class, ISqliteCreatableDescriptor<TEntity, TDraft>
+    {
+        collection.AddSqliteEntity<TEntity, TDescriptor>();
+        collection.AddTransient<ISqliteCreatableDescriptor<TEntity, TDraft>, TDescriptor>();
+        collection
+            .AddTransient<ICreatableEntityStorage<TEntity, TDraft>, SqliteCreatableEntityStorage<TEntity, TDraft>>();
+        return collection;
+    }
+
+    private static IServiceCollection AddSqliteMembership<TMembership>(
+        this IServiceCollection collection,
+        string tableName)
+        where TMembership : class, IEndpointMembership<TMembership>
+    {
+        collection.AddSingleton<IEntityCache<TMembership>, InMemoryEntityCache<TMembership>>();
+        collection.AddSingleton<ISqliteEntityDescriptor<TMembership>>(_ =>
+            new EndpointMembershipSqliteDescriptor<TMembership>(tableName));
+        collection.AddTransient<IEntityStorage<TMembership>, SqliteEntityStorage<TMembership>>();
+        collection.AddTransient<IEntityCacheLoader, EntityCacheLoader<TMembership>>();
+        collection.AddTransient<IEndpointMembershipRegistry<TMembership>, EndpointMembershipRegistry<TMembership>>();
+        return collection;
     }
 
     private static void AddPingServices(IServiceCollection collection)
@@ -86,7 +110,6 @@ public static class ServiceCollectionExtensions
 
         collection.AddTransient<ScheduleLoader>();
 
-        collection.AddTransient<IActiveEndpointsStorage, SqliteStorageGateway>();
         collection.AddTransient<IPingTransport, PingTransport>();
         collection.AddTransient<IPingManager, PingManager>();
         collection.AddTransient<AddressResolver>();
