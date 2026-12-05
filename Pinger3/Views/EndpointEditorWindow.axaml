@@ -12,16 +12,16 @@
         x:DataType="vm:IEndpointEditorViewModel"
         Title="Edit Endpoint">
     <Design.DataContext>
-        <vm:EndpointEditorViewModelDesign/>
+        <vm:EndpointEditorViewModelDesign />
     </Design.DataContext>
     <StackPanel Margin="10" Spacing="5">
         <StackPanel.Styles>
             <Style Selector="TextBox">
-                <Setter Property="BorderBrush" Value="{DynamicResource SecondaryColor}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource SecondaryColor}" />
             </Style>
             <Style Selector="Button">
-                <Setter Property="CornerRadius" Value="0"/>
-                <Setter Property="Background" Value="Black"/>
+                <Setter Property="CornerRadius" Value="0" />
+                <Setter Property="Background" Value="Black" />
             </Style>
         </StackPanel.Styles>
         <TextBlock Text="Name" />
@@ -30,14 +30,13 @@
         <TextBox Text="{Binding EndpointAddress}" />
         <TextBlock Text="Request Delay" />
         <ctrls:TimeSpanPicker Value="{Binding EndpointRequestDelay}"
-                              HorizontalAlignment="Center"/>
+                              HorizontalAlignment="Center" />
         <Grid ColumnDefinitions="*,*" HorizontalAlignment="Stretch">
             <Button Content="Delete" Command="{Binding DeleteEndpointCommand}"
-                    BorderBrush="DarkRed"/>
+                    BorderBrush="DarkRed" />
             <Button Grid.Column="1" HorizontalAlignment="Right" Content="Edit"
-                    BorderBrush="{DynamicResource SecondaryColor}" 
-                    Command="{Binding EditEndpointCommand}"
-                    />
+                    BorderBrush="{DynamicResource SecondaryColor}"
+                    Command="{Binding EditEndpointCommand}" />
         </Grid>
     </StackPanel>
 </Window>
