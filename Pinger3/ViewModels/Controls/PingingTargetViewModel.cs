@@ -43,7 +43,7 @@ public partial class PingingTargetViewModel : ObservableObject, IPingingTargetVi
     public void UpdateTimeSinceLastRequest()
     {
         if (_pingInProgress)
-            TimeSinceLastRequest += DateTime.Now - _lastPingTime;
+            TimeSinceLastRequest = DateTime.Now - _lastPingTime;
     }
 
     public void OnPingReceived(PingUpdated update)
