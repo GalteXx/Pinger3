@@ -1,72 +1,84 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using Pinger3.Models;
 
 namespace Pinger3.Services.Pinging;
 
-public sealed class PingScheduler : IPingScheduler
+public sealed class PingScheduler(IPingTransport transport, IPingUpdatePublisher updatePublisher) : IPingScheduler
 {
-    private readonly Dictionary<string, EndpointRuntime> _endpoints = [];
+    private readonly EndpointSchedule _schedule = new();
     private readonly TimeSpan _tick = TimeSpan.FromMilliseconds(100);
-    private readonly IPingTransport _transport;
-    private readonly IPingUpdatePublisher _updatePublisher;
+    private int _running;
 
-    public PingScheduler(IPingTransport transport, IPingUpdatePublisher updatePublisher)
+    public Task RunAsync(CancellationToken ct)
     {
-        _transport = transport;
-        _updatePublisher = updatePublisher;
-        var pingingCycleTask = RunAsync(CancellationToken.None);
-        pingingCycleTask.ContinueWith(t =>
-        {
-            if (t.IsFaulted)
-                throw new Exception($"Unhandled exception in PingScheduler: {t.Exception?.Flatten()}");
-        }, TaskScheduler.Default);
+        return Interlocked.CompareExchange(ref _running, 1, 0) != 0
+            ? throw new InvalidOperationException("PingScheduler is already running.")
+            : Task.Run(() => RunLoopAsync(ct), CancellationToken.None);
     }
 
     public void AddToSchedule(EndpointRuntime endpoint)
     {
-        _endpoints.Add(endpoint.Id, endpoint);
+        _schedule.Add(endpoint);
     }
 
     public void RemoveFromSchedule(string endpointId)
     {
-        _endpoints.Remove(endpointId);
+        _schedule.Remove(endpointId);
     }
 
     public void UpdateInSchedule(string id, ResolvedEndpointUpdate update)
     {
-        _endpoints[id].UpdateAddress(update); // should throw
+        _schedule.Update(id, update);
     }
 
-
-    private async Task RunAsync(CancellationToken ct)
+    private async Task RunLoopAsync(CancellationToken ct)
     {
-        while (!ct.IsCancellationRequested)
+        try
         {
-            var now = DateTime.Now;
-            var due = _endpoints.Values
-                .Where(e => e.LastPinged + e.DelayBetweenRequests <= now && !e.IsPinged);
-
-            foreach (var runtime in due) _ = SendPingAsync(runtime, ct);
-
-            await Task.Delay(_tick, ct);
+            using var timer = new PeriodicTimer(_tick);
+            DispatchDueEndpoints(ct);
+            while (await timer.WaitForNextTickAsync(ct).ConfigureAwait(false))
+                DispatchDueEndpoints(ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            Volatile.Write(ref _running, 0);
         }
     }
 
-    private async Task SendPingAsync(EndpointRuntime runtime, CancellationToken token)
+    private void DispatchDueEndpoints(CancellationToken ct)
     {
-        runtime.IsPinged = true;
+        foreach (var ping in _schedule.AcquireDue(DateTimeOffset.UtcNow))
+            _ = SendPingAsync(ping, ct);
+    }
 
-        await _updatePublisher.PublishPingSentAsync(runtime.Id, token); // TODO: consider fire and forgetting?
+    private async Task SendPingAsync(EndpointSchedule.DuePing ping, CancellationToken ct)
+    {
+        try
+        {
+            await updatePublisher.PublishPingSentAsync(ping.Target.Id, ct).ConfigureAwait(false);
+            var result = await transport.PingAsync(ping.Target, ct).ConfigureAwait(false);
 
-        var result = await _transport.PingAsync(runtime, token);
-        runtime.Ping = result;
-
-        runtime.LastPinged = DateTime.Now;
-        runtime.IsPinged = false;
-        await _updatePublisher.PublishPingUpdateAsync(new PingUpdated(runtime.Id, runtime.Ping), token);
+            if (!ct.IsCancellationRequested && _schedule.IsCurrent(ping))
+                await updatePublisher.PublishPingUpdateAsync(new PingUpdated(ping.Target.Id, result), ct)
+                    .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Unhandled exception while pinging '{ping.Target.Id}': {ex}");
+        }
+        finally
+        {
+            _schedule.Complete(ping, DateTimeOffset.UtcNow);
+        }
     }
 }
