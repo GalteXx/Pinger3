@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Pinger3.Models;
+using Pinger3.Models.Events;
+using Pinger3.Services.Events;
 
 namespace Pinger3.Services;
 
@@ -10,7 +12,7 @@ public sealed class EndpointRepository(
     IEntityStorage<EndpointModel> storage,
     ICreatableEntityStorage<EndpointModel, NewEndpoint> creatableStorage,
     IEntityCache<EndpointModel> cache,
-    IEndpointUpdatePublisher updatePublisher) : IEndpointRepository
+    IEventPublisher<EndpointEvent> eventPublisher) : IEndpointRepository
 {
     private static readonly NewEndpoint DefaultEndpoint = new("New Endpoint", "localhost", TimeSpan.FromSeconds(15));
 
@@ -23,7 +25,7 @@ public sealed class EndpointRepository(
     {
         var model = await creatableStorage.CreateAsync(DefaultEndpoint, ct);
         cache.Upsert(model);
-        await updatePublisher.PublishUpdateAsync(model, ct);
+        eventPublisher.Publish(new EndpointUpdated(model));
         return model;
     }
 
@@ -31,14 +33,14 @@ public sealed class EndpointRepository(
     {
         await storage.UpsertAsync(endpoint, ct);
         cache.Upsert(endpoint);
-        await updatePublisher.PublishUpdateAsync(endpoint, ct);
+        eventPublisher.Publish(new EndpointUpdated(endpoint));
     }
 
     public async Task DeleteEndpointAsync(string id, CancellationToken ct)
     {
         await storage.DeleteAsync(id, ct);
         cache.Remove(id);
-        await updatePublisher.PublishDeletionAsync(id, ct);
+        eventPublisher.Publish(new EndpointDeleted(id));
     }
 
     public EndpointModel? GetEndpoint(string id)

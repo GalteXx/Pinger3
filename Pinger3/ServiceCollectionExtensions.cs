@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Pinger3.Models;
+using Pinger3.Models.Events;
 using Pinger3.Services;
+using Pinger3.Services.Events;
 using Pinger3.Services.Migration;
 using Pinger3.Services.Pinging;
 using Pinger3.Services.Popout;
@@ -31,9 +33,7 @@ public static class ServiceCollectionExtensions
     private static void AddPopoutServices(IServiceCollection collection)
     {
         collection.AddTransient<IPopoutManager, PopoutManager>();
-        collection.AddSingleton<PopoutEventAggregator>();
-        collection.AddSingleton<IPopoutEventNotifier>(sp => sp.GetRequiredService<PopoutEventAggregator>());
-        collection.AddSingleton<IPopoutEventPublisher>(sp => sp.GetRequiredService<PopoutEventAggregator>());
+        collection.AddEventAggregator<PopoutEvent>();
     }
 
     private static void AddStorageServices(IServiceCollection collection)
@@ -53,13 +53,8 @@ public static class ServiceCollectionExtensions
         collection.AddTransient<IEndpointRepository, EndpointRepository>();
         collection.AddTransient<ISettingsRepository, SettingsRepository>();
 
-        collection.AddSingleton<EndpointUpdateAggregator>();
-        collection.AddTransient<IEndpointUpdateNotifier>(sp => sp.GetRequiredService<EndpointUpdateAggregator>());
-        collection.AddTransient<IEndpointUpdatePublisher>(sp => sp.GetRequiredService<EndpointUpdateAggregator>());
-
-        collection.AddSingleton<SettingUpdateAggregator>();
-        collection.AddSingleton<ISettingUpdateNotifier>(sp => sp.GetRequiredService<SettingUpdateAggregator>());
-        collection.AddSingleton<ISettingUpdatePublisher>(sp => sp.GetRequiredService<SettingUpdateAggregator>());
+        collection.AddEventAggregator<EndpointEvent>();
+        collection.AddEventAggregator<SettingEntry>();
     }
 
     private static IServiceCollection AddSqliteEntity<TEntity, TDescriptor>(this IServiceCollection collection)
@@ -101,9 +96,7 @@ public static class ServiceCollectionExtensions
 
     private static void AddPingServices(IServiceCollection collection)
     {
-        collection.AddSingleton<PingUpdateAggregator>();
-        collection.AddSingleton<IPingUpdateNotifier>(sp => sp.GetRequiredService<PingUpdateAggregator>());
-        collection.AddSingleton<IPingUpdatePublisher>(sp => sp.GetRequiredService<PingUpdateAggregator>());
+        collection.AddEventAggregator<PingEvent>();
 
         collection.AddSingleton<IPingScheduler, PingScheduler>();
 
@@ -131,5 +124,13 @@ public static class ServiceCollectionExtensions
         collection.AddSingleton(sp => new PopoutWindow(sp.GetRequiredService<IPopoutWindowViewModel>()));
         collection.AddTransient(sp => new MainWindow(sp.GetRequiredService<IMainWindowViewModel>()));
         collection.AddScoped(sp => new EndpointEditorWindow(sp.GetRequiredService<IEndpointEditorViewModel>()));
+    }
+
+    private static IServiceCollection AddEventAggregator<TEvent>(this IServiceCollection collection)
+    {
+        collection.AddSingleton<EventAggregator<TEvent>>();
+        collection.AddSingleton<IEventNotifier<TEvent>>(sp => sp.GetRequiredService<EventAggregator<TEvent>>());
+        collection.AddSingleton<IEventPublisher<TEvent>>(sp => sp.GetRequiredService<EventAggregator<TEvent>>());
+        return collection;
     }
 }

@@ -4,32 +4,34 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Pinger3.Models;
+using Pinger3.Models.Events;
+using Pinger3.Services.Events;
+using R3;
 
 namespace Pinger3.Services.Popout;
 
 public sealed class PopoutManager : IPopoutManager, IDisposable
 {
-    private readonly IPopoutEventPublisher _eventPublisher;
+    private readonly IEventPublisher<PopoutEvent> _eventPublisher;
     private readonly IEndpointMembershipRegistry<PopoutEndpoint> _registry;
     private readonly IEndpointRepository _repository;
-    private readonly List<IDisposable> _subscriptions;
+    private readonly IDisposable _subscription;
 
     public PopoutManager(IEndpointRepository repository, IEndpointMembershipRegistry<PopoutEndpoint> registry,
-        IEndpointUpdateNotifier updateNotifier, IPopoutEventPublisher eventPublisher)
+        IEventNotifier<EndpointEvent> endpointEvents, IEventPublisher<PopoutEvent> eventPublisher)
     {
         _repository = repository;
         _registry = registry;
         _eventPublisher = eventPublisher;
-        _subscriptions =
-        [
-            updateNotifier.SubscribeToDeletion(async (id, token) => await registry.RemoveAsync(id, token))
-        ];
+        _subscription = endpointEvents.Events
+            .OfType<EndpointEvent, EndpointDeleted>()
+            .SubscribeAwait(async (ev, token) => await _registry.RemoveAsync(ev.EndpointId, token),
+                AwaitOperation.Sequential);
     }
 
     public void Dispose()
     {
-        foreach (var subscription in _subscriptions)
-            subscription.Dispose();
+        _subscription.Dispose();
     }
 
     public async Task Add(string id, CancellationToken ct)
@@ -69,12 +71,12 @@ public sealed class PopoutManager : IPopoutManager, IDisposable
     private async Task OnEndpointAdded(EndpointModel model, CancellationToken ct)
     {
         await _registry.AddAsync(model.Id, ct);
-        await _eventPublisher.PublishAdditionAsync(model, ct);
+        _eventPublisher.Publish(new PopoutEndpointAdded(model));
     }
 
     private async Task OnEndpointRemoved(string id, CancellationToken ct)
     {
         await _registry.RemoveAsync(id, ct);
-        await _eventPublisher.PublishRemovalAsync(id, ct);
+        _eventPublisher.Publish(new PopoutEndpointRemoved(id));
     }
 }
