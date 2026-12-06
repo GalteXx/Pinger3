@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Pinger3.Services.Events;
 using Pinger3.Services.Settings;
 
 namespace Pinger3.Services;
@@ -9,7 +10,7 @@ namespace Pinger3.Services;
 public sealed class SettingsRepository(
     IEntityStorage<SettingEntry> storage,
     IEntityCache<SettingEntry> cache,
-    ISettingUpdatePublisher updatePublisher) : ISettingsRepository
+    IEventPublisher<SettingEntry> eventPublisher) : ISettingsRepository
 {
     public TValue Get<TValue>(SettingDefinition<TValue> setting) where TValue : notnull
     {
@@ -40,6 +41,6 @@ public sealed class SettingsRepository(
         var entry = new SettingEntry<TValue>(setting, value);
         await storage.UpsertAsync(entry, ct);
         cache.Upsert(entry);
-        await updatePublisher.PublishUpdateAsync(setting, value, ct);
+        eventPublisher.Publish(entry);
     }
 }

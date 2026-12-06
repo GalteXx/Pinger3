@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 using Pinger3.Models;
+using Pinger3.Models.Events;
 using Pinger3.ViewModels.Controls;
 
 namespace Pinger3.ViewModels.Design;
@@ -39,7 +40,7 @@ public class PingingTargetViewModelDesign : IPingingTargetViewModel, IPopoutEndp
         throw new NotImplementedException();
     }
 
-    public void OnPingReceived(PingUpdated update)
+    public void OnPingReceived(PingReceived update)
     {
         throw new NotImplementedException();
     }

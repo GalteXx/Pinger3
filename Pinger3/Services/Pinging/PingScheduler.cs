@@ -3,10 +3,12 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using Pinger3.Models;
+using Pinger3.Models.Events;
+using Pinger3.Services.Events;
 
 namespace Pinger3.Services.Pinging;
 
-public sealed class PingScheduler(IPingTransport transport, IPingUpdatePublisher updatePublisher) : IPingScheduler
+public sealed class PingScheduler(IPingTransport transport, IEventPublisher<PingEvent> eventPublisher) : IPingScheduler
 {
     private readonly EndpointSchedule _schedule = new();
     private readonly TimeSpan _tick = TimeSpan.FromMilliseconds(100);
@@ -62,12 +64,11 @@ public sealed class PingScheduler(IPingTransport transport, IPingUpdatePublisher
     {
         try
         {
-            await updatePublisher.PublishPingSentAsync(ping.Target.Id, ct).ConfigureAwait(false);
+            eventPublisher.Publish(new PingSent(ping.Target.Id));
             var result = await transport.PingAsync(ping.Target, ct).ConfigureAwait(false);
 
             if (!ct.IsCancellationRequested && _schedule.IsCurrent(ping))
-                await updatePublisher.PublishPingUpdateAsync(new PingUpdated(ping.Target.Id, result), ct)
-                    .ConfigureAwait(false);
+                eventPublisher.Publish(new PingReceived(ping.Target.Id, result));
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

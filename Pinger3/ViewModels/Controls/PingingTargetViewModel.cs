@@ -1,6 +1,7 @@
 ﻿using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Pinger3.Models;
+using Pinger3.Models.Events;
 
 namespace Pinger3.ViewModels.Controls;
 
@@ -51,7 +52,7 @@ public partial class PingingTargetViewModel : ObservableObject, IPingingTargetVi
             TimeSinceLastRequest = DateTime.Now - _lastPingTime;
     }
 
-    public void OnPingReceived(PingUpdated update)
+    public void OnPingReceived(PingReceived update)
     {
         Ping = update.Ping;
         _pingInProgress = false;

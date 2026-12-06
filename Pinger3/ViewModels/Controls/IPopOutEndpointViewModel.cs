@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using Pinger3.Models;
+using Pinger3.Models.Events;
 
 namespace Pinger3.ViewModels.Controls;
 
@@ -18,6 +19,6 @@ public interface IPopoutEndpointViewModel : INotifyPropertyChanged
 
     void UpdateFromModel(EndpointModel model);
     void UpdateTimeSinceLastRequest();
-    void OnPingReceived(PingUpdated update);
+    void OnPingReceived(PingReceived update);
     void OnPingSent();
 }
