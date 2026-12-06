@@ -1,32 +1,37 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Pinger3.Services;
-using Pinger3.Services.Pinging;
+using Pinger3.Models.Events;
+using Pinger3.Services.Events;
 using Pinger3.Services.Popout;
 using Pinger3.Services.Popout.Factories;
 using Pinger3.ViewModels.Controls;
+using R3;
 
 namespace Pinger3.ViewModels.PageViewModels;
 
 public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWindowViewModel, IDisposable
 {
-    private readonly List<IDisposable> _subscriptions;
+    private readonly PopoutEndpointViewModelFactory _factory;
+    private readonly IDisposable _subscriptions;
 
     //TODO: BindStyles
-    [ObservableProperty] private bool _clickThrough;
-    [ObservableProperty] private double _opacity = 1;
-    [ObservableProperty] private string _selectedStyleClassName = "CompactResponseTime";
+    [ObservableProperty]
+    public partial bool ClickThrough { get; set; }
 
+    [ObservableProperty]
+    public partial double Opacity { get; set; } = 1;
+
+    [ObservableProperty]
+    public partial string SelectedStyleClassName { get; set; } = "CompactResponseTime";
 
     public PopoutWindowViewModel(IPopoutManager popoutManager, PopoutEndpointViewModelFactory factory,
-        IPingUpdateNotifier pingUpdateNotifier, IEndpointUpdateNotifier updateNotifier,
-        IPopoutEventNotifier popoutEventNotifier)
+        IEventNotifier<PingEvent> pingEvents, IEventNotifier<EndpointEvent> endpointEvents,
+        IEventNotifier<PopoutEvent> popoutEvents)
     {
+        _factory = factory;
         foreach (var model in popoutManager.GetEndpointModels()) PingViewModels.Add(factory.Create(model));
         var timeUpdater = new DispatcherTimer(DispatcherPriority.Normal)
         {
@@ -38,48 +43,75 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
                 viewModel.UpdateTimeSinceLastRequest();
         };
         timeUpdater.Start();
-        _subscriptions =
-        [
-            updateNotifier.SubscribeToUpdate((model, _) =>
-            {
-                GetValueOrDefault(model.Id)?.UpdateFromModel(model);
-                return ValueTask.CompletedTask;
-            }),
-            updateNotifier.SubscribeToDeletion((id, ct) =>
-            {
-                PingViewModels.Remove(PingViewModels.FirstOrDefault(p => p.Id == id)!);
-                return ValueTask.CompletedTask;
-            }),
-            pingUpdateNotifier.SubscribeToPingSent((id, _) =>
-            {
-                GetValueOrDefault(id)?.OnPingSent();
-                return ValueTask.CompletedTask;
-            }),
-            pingUpdateNotifier.SubscribeToPingUpdated((pingUpdated, _) =>
-            {
-                GetValueOrDefault(pingUpdated.Id)?.OnPingReceived(pingUpdated);
-                return ValueTask.CompletedTask;
-            }),
-            popoutEventNotifier.SubscribeToAddition((model, _) =>
-            {
-                PingViewModels.Add(factory.Create(model));
-                return ValueTask.CompletedTask;
-            }),
-            popoutEventNotifier.SubscribeToRemoval((id, _) =>
-            {
-                PingViewModels.Remove(PingViewModels.FirstOrDefault(p => p.Id == id)!);
-                return ValueTask.CompletedTask;
-            })
-        ];
+
+        _subscriptions = Disposable.Combine(
+            endpointEvents.Events
+                .ObserveOnUIThreadDispatcher()
+                .Subscribe(OnEndpointEvent),
+            pingEvents.Events
+                .ObserveOnUIThreadDispatcher()
+                .Subscribe(OnPingEvent),
+            popoutEvents.Events
+                .ObserveOnUIThreadDispatcher()
+                .Subscribe(OnPopoutEvent));
     }
 
     public void Dispose()
     {
-        foreach (var subscription in _subscriptions)
-            subscription.Dispose();
+        _subscriptions.Dispose();
     }
 
     public ObservableCollection<IPopoutEndpointViewModel> PingViewModels { get; } = [];
+
+    private void OnEndpointEvent(EndpointEvent ev)
+    {
+        switch (ev)
+        {
+            case EndpointUpdated(var model):
+                GetValueOrDefault(model.Id)?.UpdateFromModel(model);
+                break;
+            case EndpointDeleted(var id):
+                RemoveViewModel(id);
+                break;
+        }
+    }
+
+    private void OnPingEvent(PingEvent ev)
+    {
+        var vm = GetValueOrDefault(ev.EndpointId);
+        if (vm is null)
+            return;
+
+        switch (ev)
+        {
+            case PingSent:
+                vm.OnPingSent();
+                break;
+            case PingReceived received:
+                vm.OnPingReceived(received);
+                break;
+        }
+    }
+
+    private void OnPopoutEvent(PopoutEvent ev)
+    {
+        switch (ev)
+        {
+            case PopoutEndpointAdded(var model):
+                PingViewModels.Add(_factory.Create(model));
+                break;
+            case PopoutEndpointRemoved(var id):
+                RemoveViewModel(id);
+                break;
+        }
+    }
+
+    private void RemoveViewModel(string id)
+    {
+        var vm = GetValueOrDefault(id);
+        if (vm is not null)
+            PingViewModels.Remove(vm);
+    }
 
     private IPopoutEndpointViewModel? GetValueOrDefault(string id)
     {

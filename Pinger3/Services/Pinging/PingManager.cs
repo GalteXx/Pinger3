@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Pinger3.Models;
+using Pinger3.Models.Events;
+using Pinger3.Services.Events;
+using R3;
 
 namespace Pinger3.Services.Pinging;
 
@@ -10,14 +13,15 @@ public sealed class PingManager : IPingManager, IDisposable
 {
     private readonly IEndpointMembershipRegistry<ActiveEndpoint> _activeEndpointsRegistry;
     private readonly IEndpointRuntimeFactory _factory;
+    private readonly Dictionary<string, CancellationTokenSource> _inFlightUpdates = new(StringComparer.Ordinal);
     private readonly IEndpointRepository _repository;
     private readonly IPingScheduler _scheduler;
-
-    private readonly List<IDisposable> _subscriptions;
+    private readonly IDisposable _subscription;
+    private readonly Lock _updateGate = new();
     private readonly EndpointUpdateResolver _updateResolver;
 
     public PingManager(IPingScheduler scheduler, IEndpointRuntimeFactory factory, IEndpointRepository repository,
-        EndpointUpdateResolver updateResolver, IEndpointUpdateNotifier updateNotifier,
+        EndpointUpdateResolver updateResolver, IEventNotifier<EndpointEvent> endpointEvents,
         IEndpointMembershipRegistry<ActiveEndpoint> activeEndpointsRegistry)
     {
         _scheduler = scheduler;
@@ -25,17 +29,13 @@ public sealed class PingManager : IPingManager, IDisposable
         _repository = repository;
         _updateResolver = updateResolver;
         _activeEndpointsRegistry = activeEndpointsRegistry;
-        _subscriptions =
-        [
-            updateNotifier.SubscribeToUpdate(async (model, ct) => await OnPingModelUpdated(model, ct)),
-            updateNotifier.SubscribeToDeletion(async (id, ct) => await OnPingModelRemovedAsync(id, ct))
-        ];
+        _subscription = endpointEvents.Events
+            .SubscribeAwait(OnEndpointEventAsync, AwaitOperation.Parallel);
     }
 
     public void Dispose()
     {
-        foreach (var subscription in _subscriptions)
-            subscription.Dispose();
+        _subscription.Dispose();
     }
 
     public async Task ToggleEndpointPingingAsync(string id, CancellationToken ct)
@@ -58,6 +58,7 @@ public sealed class PingManager : IPingManager, IDisposable
 
     public async Task RemoveEndpoint(string id, CancellationToken ct)
     {
+        CancelInFlightUpdate(id);
         await _activeEndpointsRegistry.RemoveAsync(id, ct);
         _scheduler.RemoveFromSchedule(id);
     }
@@ -67,23 +68,81 @@ public sealed class PingManager : IPingManager, IDisposable
         return _activeEndpointsRegistry.Contains(id);
     }
 
-    private async Task OnPingModelUpdated(EndpointModel model, CancellationToken ct)
+    private ValueTask OnEndpointEventAsync(EndpointEvent ev, CancellationToken ct)
+    {
+        return ev switch
+        {
+            EndpointUpdated(var model) => OnPingModelUpdatedAsync(model, ct),
+            EndpointDeleted(var id) => OnPingModelRemovedAsync(id, ct),
+            _ => ValueTask.CompletedTask
+        };
+    }
+
+    private async ValueTask OnPingModelUpdatedAsync(EndpointModel model, CancellationToken ct)
     {
         if (!_activeEndpointsRegistry.Contains(model.Id))
             return;
 
-        var update = await _updateResolver.ResolveAsync(model, ct);
-        if (update is null)
-            return;
-        _scheduler.UpdateInSchedule(model.Id, update);
+        var linkedCts = ReplaceInFlightUpdate(model.Id, ct);
+        try
+        {
+            var update = await _updateResolver.ResolveAsync(model, linkedCts.Token);
+            if (update is null || linkedCts.IsCancellationRequested || !_activeEndpointsRegistry.Contains(model.Id))
+                return;
+
+            _scheduler.UpdateInSchedule(model.Id, update);
+        }
+        catch (OperationCanceledException) when (linkedCts.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            CompleteInFlightUpdate(model.Id, linkedCts);
+        }
     }
 
-    private async Task OnPingModelRemovedAsync(string id, CancellationToken ct)
+    private async ValueTask OnPingModelRemovedAsync(string id, CancellationToken ct)
     {
+        CancelInFlightUpdate(id);
+
         if (!_activeEndpointsRegistry.Contains(id))
             return;
 
         await _activeEndpointsRegistry.RemoveAsync(id, ct);
         _scheduler.RemoveFromSchedule(id);
+    }
+
+    private CancellationTokenSource ReplaceInFlightUpdate(string id, CancellationToken ct)
+    {
+        var next = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        lock (_updateGate)
+        {
+            if (_inFlightUpdates.TryGetValue(id, out var previous))
+                previous.Cancel();
+
+            _inFlightUpdates[id] = next;
+        }
+
+        return next;
+    }
+
+    private void CancelInFlightUpdate(string id)
+    {
+        lock (_updateGate)
+        {
+            if (_inFlightUpdates.Remove(id, out var current))
+                current.Cancel();
+        }
+    }
+
+    private void CompleteInFlightUpdate(string id, CancellationTokenSource cts)
+    {
+        lock (_updateGate)
+        {
+            if (_inFlightUpdates.TryGetValue(id, out var current) && ReferenceEquals(current, cts))
+                _inFlightUpdates.Remove(id);
+
+            cts.Dispose();
+        }
     }
 }

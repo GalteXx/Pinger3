@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
@@ -7,11 +6,14 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using Pinger3.Models;
+using Pinger3.Models.Events;
 using Pinger3.Services;
+using Pinger3.Services.Events;
 using Pinger3.Services.Pinging;
 using Pinger3.Services.Popout;
 using Pinger3.ViewModels.Controls;
 using Pinger3.ViewModels.Controls.Factories;
+using R3;
 
 namespace Pinger3.ViewModels.PageViewModels;
 
@@ -21,15 +23,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
     private readonly IPingTargetViewModelFactory _factory;
     private readonly IPingManager _pingManager;
     private readonly IPopoutManager _popoutManager;
-    private readonly List<IDisposable> _subscriptions;
+    private readonly IDisposable _subscriptions;
 
     private readonly TimeSpan _timerIntervalMs = TimeSpan.FromMilliseconds(10);
     private readonly DispatcherTimer _timespanUpdateTimer;
     private readonly IWindowService _windowService;
 
     public MainWindowViewModel(IEndpointRepository endpointRepository, IPingTargetViewModelFactory factory,
-        IPingManager pingManager, IPopoutManager popoutManager, IEndpointUpdateNotifier updateNotifier,
-        IPingUpdateNotifier pingUpdateNotifier, IWindowService windowService)
+        IPingManager pingManager, IPopoutManager popoutManager, IEventNotifier<EndpointEvent> endpointEvents,
+        IEventNotifier<PingEvent> pingEvents, IWindowService windowService)
     {
         _endpointRepository = endpointRepository;
         _factory = factory;
@@ -46,39 +48,59 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
 
         foreach (var endpoint in _endpointRepository.GetEndpoints()) Endpoints.Add(factory.Create(endpoint));
 
-        _subscriptions =
-        [
-            updateNotifier.SubscribeToUpdate(async (model, _) => await UpdateViewModel(model)),
-            updateNotifier.SubscribeToDeletion(async (id, _) => await DeleteViewModel(id)),
-            pingUpdateNotifier.SubscribeToPingSent((id, _) =>
-            {
-                Endpoints.FirstOrDefault(vm => vm.Id == id)?.OnPingSent();
-                return ValueTask.CompletedTask;
-            }),
-            pingUpdateNotifier.SubscribeToPingUpdated((update, _) =>
-            {
-                Endpoints.FirstOrDefault(vm => vm.Id == update.Id)?.OnPingReceived(update);
-                return ValueTask.CompletedTask;
-            })
-        ];
+        _subscriptions = Disposable.Combine(
+            endpointEvents.Events
+                .ObserveOnUIThreadDispatcher()
+                .Subscribe(OnEndpointEvent),
+            pingEvents.Events
+                .ObserveOnUIThreadDispatcher()
+                .Subscribe(OnPingEvent));
     }
 
     public void Dispose()
     {
         _timespanUpdateTimer.Stop();
-        foreach (var subscription in _subscriptions)
-            subscription.Dispose();
+        _subscriptions.Dispose();
     }
 
     // TODO: get an observable Dictionary
     public ObservableCollection<IPingingTargetViewModel> Endpoints { get; } = [];
 
-    private ValueTask<object> DeleteViewModel(string id)
+    private void OnEndpointEvent(EndpointEvent ev)
+    {
+        switch (ev)
+        {
+            case EndpointUpdated(var model):
+                UpdateViewModel(model);
+                break;
+            case EndpointDeleted(var id):
+                DeleteViewModel(id);
+                break;
+        }
+    }
+
+    private void OnPingEvent(PingEvent ev)
+    {
+        var vm = Endpoints.FirstOrDefault(x => x.Id == ev.EndpointId);
+        if (vm is null)
+            return;
+
+        switch (ev)
+        {
+            case PingSent:
+                vm.OnPingSent();
+                break;
+            case PingReceived received:
+                vm.OnPingReceived(received);
+                break;
+        }
+    }
+
+    private void DeleteViewModel(string id)
     {
         var endpoint = Endpoints.FirstOrDefault(vm => vm.Id == id);
         if (endpoint != null)
             Endpoints.Remove(endpoint);
-        return ValueTask.FromResult<object>(ValueTask.CompletedTask);
     }
 
     private void UpdateEndpointViewModelTimeSpans(object? sender, EventArgs e)
@@ -86,17 +108,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
         foreach (var endpoint in Endpoints) endpoint.UpdateTimeSinceLastRequest();
     }
 
-    private ValueTask UpdateViewModel(EndpointModel model)
+    private void UpdateViewModel(EndpointModel model)
     {
         var vm = Endpoints.FirstOrDefault(vm => vm.Id == model.Id);
         if (vm == null)
         {
             Endpoints.Add(_factory.Create(model));
-            return ValueTask.CompletedTask;
+            return;
         }
 
         vm.UpdateFromModel(model);
-        return ValueTask.CompletedTask;
     }
 
     public void OnMainWindowLoaded()
