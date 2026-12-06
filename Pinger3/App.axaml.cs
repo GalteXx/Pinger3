@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,8 +33,16 @@ public class App : Application
             var collection = new ServiceCollection();
             collection.AddCommonServices();
             var services = collection.BuildServiceProvider();
+            var shutdownCts = new CancellationTokenSource();
+            desktop.ShutdownRequested += (_, _) => shutdownCts.Cancel();
+            desktop.Exit += (_, _) =>
+            {
+                shutdownCts.Cancel();
+                services.Dispose();
+                shutdownCts.Dispose();
+            };
 
-            var startTask = StartAsync(services);
+            var startTask = StartAsync(services, shutdownCts.Token);
             startTask.ContinueWith(t =>
             {
                 if (t.IsCanceled)
@@ -46,7 +55,7 @@ public class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private static async Task StartAsync(ServiceProvider services)
+    private static async Task StartAsync(ServiceProvider services, CancellationToken ct)
     {
         var migrator = services.GetRequiredService<PersistentDataMigrator>();
         await migrator.MigrateAsync();
@@ -54,12 +63,18 @@ public class App : Application
         // TODO: Loading screen with closing option
 
         var cacheLoader = services.GetRequiredService<ICacheLoader>();
-        await cacheLoader.LoadApplicationCacheAsync(CancellationToken.None);
+        await cacheLoader.LoadApplicationCacheAsync(ct);
         var scheduleLoader = services.GetRequiredService<ScheduleLoader>();
-        await scheduleLoader.LoadScheduleAsync(CancellationToken.None);
+        await scheduleLoader.LoadScheduleAsync(ct);
 
         services.GetRequiredService<IWindowService>().ShowWindow<MainWindow>();
         services.GetRequiredService<TrayIconService>().Show();
+
+        var schedulerTask = services.GetRequiredService<IPingScheduler>().RunAsync(ct);
+        _ = schedulerTask.ContinueWith(t =>
+        {
+            Debug.WriteLine($"Unhandled exception in PingScheduler: {t.Exception?.Flatten()}");
+        }, TaskContinuationOptions.OnlyOnFaulted);
     }
 
     private void DisableAvaloniaDataAnnotationValidation()
