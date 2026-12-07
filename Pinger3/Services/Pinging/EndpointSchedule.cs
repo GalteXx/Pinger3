@@ -19,11 +19,18 @@ internal sealed class EndpointSchedule
         }
     }
 
-    public void Remove(string endpointId)
+    public bool Remove(string endpointId, out bool wasInFlight)
     {
         lock (_gate)
         {
-            _endpoints.Remove(endpointId);
+            if (_endpoints.Remove(endpointId, out var removed))
+            {
+                wasInFlight = removed.InFlight;
+                return true;
+            }
+
+            wasInFlight = false;
+            return false;
         }
     }
 

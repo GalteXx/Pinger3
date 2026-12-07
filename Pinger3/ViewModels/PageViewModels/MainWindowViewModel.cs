@@ -93,6 +93,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
             case PingReceived received:
                 vm.OnPingReceived(received);
                 break;
+            case PingCancelled:
+                vm.OnPingCancelled();
+                break;
         }
     }
 

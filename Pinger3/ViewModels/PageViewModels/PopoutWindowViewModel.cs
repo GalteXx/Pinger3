@@ -90,6 +90,9 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
             case PingReceived received:
                 vm.OnPingReceived(received);
                 break;
+            case PingCancelled:
+                vm.OnPingCancelled();
+                break;
         }
     }
 

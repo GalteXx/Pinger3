@@ -20,4 +20,5 @@ public interface IPingingTargetViewModel : INotifyPropertyChanged
     void UpdateTimeSinceLastRequest();
     void OnPingReceived(PingReceived update);
     void OnPingSent();
+    void OnPingCancelled();
 }

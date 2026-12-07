@@ -45,4 +45,10 @@ public partial class PopoutEndpointViewModel(string id, string address, string n
         _pingInProgress = true;
         _lastPingTime = DateTime.Now;
     }
+
+    public void OnPingCancelled()
+    {
+        _pingInProgress = false;
+        TimeSinceLastRequest = TimeSpan.FromSeconds(-1);
+    }
 }

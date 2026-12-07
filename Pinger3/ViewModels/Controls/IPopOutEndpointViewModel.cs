@@ -21,4 +21,5 @@ public interface IPopoutEndpointViewModel : INotifyPropertyChanged
     void UpdateTimeSinceLastRequest();
     void OnPingReceived(PingReceived update);
     void OnPingSent();
+    void OnPingCancelled();
 }

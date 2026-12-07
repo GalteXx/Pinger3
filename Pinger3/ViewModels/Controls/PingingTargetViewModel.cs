@@ -64,4 +64,10 @@ public partial class PingingTargetViewModel : ObservableObject, IPingingTargetVi
         _lastPingTime = DateTime.Now;
         _pingInProgress = true;
     }
+
+    public void OnPingCancelled()
+    {
+        _pingInProgress = false;
+        TimeSinceLastRequest = TimeSpan.FromSeconds(-1);
+    }
 }

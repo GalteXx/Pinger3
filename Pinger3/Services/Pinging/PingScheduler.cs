@@ -28,7 +28,8 @@ public sealed class PingScheduler(IPingTransport transport, IEventPublisher<Ping
 
     public void RemoveFromSchedule(string endpointId)
     {
-        _schedule.Remove(endpointId);
+        if (_schedule.Remove(endpointId, out var wasInFlight) && wasInFlight)
+            eventPublisher.Publish(new PingCancelled(endpointId));
     }
 
     public void UpdateInSchedule(string id, ResolvedEndpointUpdate update)
