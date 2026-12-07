@@ -1,11 +1,12 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Pinger3.Core.Settings;
 using Pinger3.ViewModels.Controls;
 using Pinger3.ViewModels.PageViewModels;
 
 namespace Pinger3.ViewModels.Design;
 
-internal class PopoutWindowViewModelDesign : IPopoutWindowViewModel
+internal sealed class PopoutWindowViewModelDesign : IPopoutWindowViewModel
 {
     public bool ClickThrough
     {
@@ -27,5 +28,11 @@ internal class PopoutWindowViewModelDesign : IPopoutWindowViewModel
         set { }
     }
 
-    public event PropertyChangedEventHandler? PropertyChanged;
+    public string EndpointStyle => SettingsRegistry.Popout.EndpointStyle.DefaultValue;
+
+    public event PropertyChangedEventHandler? PropertyChanged
+    {
+        add { }
+        remove { }
+    }
 }

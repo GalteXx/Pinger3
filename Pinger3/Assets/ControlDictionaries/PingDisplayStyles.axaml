@@ -21,7 +21,7 @@
     <Style Selector="controls|PingDisplay">
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="PART_Root" CornerRadius="5" BorderThickness="1" ClipToBounds="True"
+                <Border Name="PART_Root" BorderThickness="1" ClipToBounds="True"
                         BorderBrush="{DynamicResource PrimaryColor}"
                         Padding="5, 0"
                         Background="{DynamicResource BackgroundColor}">
@@ -50,6 +50,9 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+        <Style Selector="^ /template/ Border#PART_Root">
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
     </Style>
 
     <Style Selector="controls|PingDisplay.CompactPing">

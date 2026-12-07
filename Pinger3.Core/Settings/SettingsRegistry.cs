@@ -30,7 +30,8 @@ public sealed class SettingsRegistry
             "Popout",
             "Behaviour and appearance of a popout widget",
             [
-                Popout.ShowOnStartup
+                Popout.ShowOnStartup,
+                Popout.EndpointStyle
             ]
         )
     ];
@@ -50,5 +51,12 @@ public sealed class SettingsRegistry
             "Show on app start",
             "Should widget open by default when the App is launched",
             true);
+
+        public static readonly ChoiceSetting EndpointStyle = new(
+            "popout.endpointStyle",
+            "Endpoint style",
+            "Visual style of endpoints displayed in the popout widget",
+            "Default",
+            ["Default", "CompactPing", "CompactResponseTime", "ResponseTimeOnly"]);
     }
 }

@@ -3,6 +3,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Pinger3.ViewModels.PageViewModels"
+        xmlns:ctrlVm="using:Pinger3.ViewModels.Controls"
         xmlns:vmd="using:Pinger3.ViewModels.Design"
         xmlns:controls="using:Pinger3.TemplateControls"
         mc:Ignorable="d" SizeToContent="WidthAndHeight"
@@ -16,6 +17,7 @@
         x:CompileBindings="True"
         ExtendClientAreaTitleBarHeightHint="-1"
         x:Class="Pinger3.Views.PopoutWindow"
+        x:Name="PopoutWindowInstance"
         Opacity="{Binding Opacity}"
         x:DataType="vm:IPopoutWindowViewModel">
     <Design.DataContext>
@@ -29,8 +31,9 @@
             </Style>
         </ListBox.Styles>
         <ListBox.ItemTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="ctrlVm:IPopoutEndpointViewModel">
                 <controls:PingDisplay IsHitTestVisible="False"
+                                      StyleClasses="{Binding #PopoutWindowInstance.DataContext.EndpointStyle}"
                                       AddressName="{Binding Name}" Address="{Binding Address}"
                                       Ping="{Binding Ping}"
                                       ResponseWaitingTime="{Binding TimeSinceLastRequest}" />

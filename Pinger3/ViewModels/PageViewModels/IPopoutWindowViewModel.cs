@@ -9,4 +9,5 @@ public interface IPopoutWindowViewModel : INotifyPropertyChanged
     bool ClickThrough { get; set; }
     ObservableCollection<IPopoutEndpointViewModel> PingViewModels { get; }
     double Opacity { get; set; }
+    string EndpointStyle { get; }
 }

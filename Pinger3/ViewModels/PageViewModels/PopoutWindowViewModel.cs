@@ -5,6 +5,8 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Pinger3.Core.Events;
 using Pinger3.Core.Models.Events;
+using Pinger3.Core.Settings;
+using Pinger3.Core.Storage;
 using Pinger3.Models.Events;
 using Pinger3.Pinging.Events;
 using Pinger3.Services.Popout;
@@ -20,10 +22,12 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
     private readonly IDisposable _subscriptions;
 
     public PopoutWindowViewModel(IPopoutManager popoutManager, PopoutEndpointViewModelFactory factory,
+        ISettingsRepository settingsRepository, IEventNotifier<SettingEntry> settingEvents,
         IEventNotifier<PingEvent> pingEvents, IEventNotifier<EndpointEvent> endpointEvents,
         IEventNotifier<PopoutEvent> popoutEvents)
     {
         _factory = factory;
+        EndpointStyle = settingsRepository.Get(SettingsRegistry.Popout.EndpointStyle);
         foreach (var model in popoutManager.GetEndpointModels()) PingViewModels.Add(factory.Create(model));
         var timeUpdater = new DispatcherTimer(DispatcherPriority.Normal)
         {
@@ -37,6 +41,9 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
         timeUpdater.Start();
 
         _subscriptions = Disposable.Combine(
+            settingEvents.Observe(SettingsRegistry.Popout.EndpointStyle)
+                .ObserveOnUIThreadDispatcher()
+                .Subscribe(style => EndpointStyle = style),
             endpointEvents.Events
                 .ObserveOnUIThreadDispatcher()
                 .Subscribe(OnEndpointEvent),
@@ -48,14 +55,13 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
                 .Subscribe(OnPopoutEvent));
     }
 
-    [ObservableProperty] public partial string SelectedStyleClassName { get; set; } = "CompactResponseTime";
+    [ObservableProperty] public partial string EndpointStyle { get; set; }
 
     public void Dispose()
     {
         _subscriptions.Dispose();
     }
 
-    //TODO: BindStyles
     [ObservableProperty] public partial bool ClickThrough { get; set; }
 
     [ObservableProperty] public partial double Opacity { get; set; } = 1;
