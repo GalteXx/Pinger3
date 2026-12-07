@@ -28,6 +28,12 @@ public class WindowService(IServiceProvider serviceProvider) : IWindowService
         window.Show();
     }
 
+    public void ShowPopoutWidget()
+    {
+        var window = serviceProvider.GetRequiredService<PopoutWindow>();
+        window.Show();
+    }
+
     public void TogglePopoutWidgetVisibility()
     {
         var window = serviceProvider.GetRequiredService<PopoutWindow>();

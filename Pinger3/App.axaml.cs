@@ -9,6 +9,8 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
+using Pinger3.Core.Settings;
+using Pinger3.Core.Storage;
 using Pinger3.Pinging;
 using Pinger3.Services;
 using Pinger3.Storage.Cache;
@@ -68,7 +70,13 @@ public class App : Application
         var scheduleLoader = services.GetRequiredService<IScheduleLoader>();
         await scheduleLoader.LoadScheduleAsync(ct);
 
-        services.GetRequiredService<IWindowService>().ShowWindow<MainWindow>();
+        var windowService = services.GetRequiredService<IWindowService>();
+        windowService.ShowWindow<MainWindow>();
+
+        var settingsRepository = services.GetRequiredService<ISettingsRepository>();
+        if (settingsRepository.Get(SettingsRegistry.Popout.ShowOnStartup))
+            windowService.ShowPopoutWidget();
+
         services.GetRequiredService<TrayIconService>().Show();
 
         var schedulerTask = services.GetRequiredService<IPingScheduler>().RunAsync(ct);

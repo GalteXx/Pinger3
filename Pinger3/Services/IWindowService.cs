@@ -7,5 +7,6 @@ public interface IWindowService
 {
     void ShowWindow<T>() where T : Window;
     void ShowEndpointEditorWindow(EndpointModel endpointModel);
+    void ShowPopoutWidget();
     void TogglePopoutWidgetVisibility();
 }
