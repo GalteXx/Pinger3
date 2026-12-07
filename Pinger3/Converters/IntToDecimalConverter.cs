@@ -3,7 +3,7 @@ using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 
-namespace Pinger3.TemplateControls;
+namespace Pinger3.Converters;
 
 public class IntToDecimalConverter : IValueConverter
 {

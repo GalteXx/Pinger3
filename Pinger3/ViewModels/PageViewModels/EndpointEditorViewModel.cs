@@ -3,8 +3,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Pinger3.Models;
-using Pinger3.Services;
+using Pinger3.Core.Models;
+using Pinger3.Core.Storage;
 
 namespace Pinger3.ViewModels.PageViewModels;
 

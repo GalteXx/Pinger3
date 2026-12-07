@@ -1,6 +1,5 @@
 ﻿using System;
 using Avalonia;
-using R3;
 
 namespace Pinger3;
 

@@ -1,4 +1,4 @@
-using Pinger3.Models;
+using Pinger3.Core.Models;
 
 namespace Pinger3.ViewModels.Controls.Factories;
 

@@ -1,7 +1,7 @@
 ﻿using System;
 using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
-using Pinger3.Models;
+using Pinger3.Core.Models;
 using Pinger3.ViewModels.PageViewModels;
 using Pinger3.Views;
 

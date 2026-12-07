@@ -2,7 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
-using Pinger3.Models;
+using Pinger3.Core.Models;
 using Pinger3.ViewModels.Controls;
 using Pinger3.ViewModels.Design;
 

@@ -3,11 +3,13 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Pinger3.Core.Events;
+using Pinger3.Core.Models.Events;
 using Pinger3.Models.Events;
-using Pinger3.Services.Events;
+using Pinger3.Pinging.Events;
 using Pinger3.Services.Popout;
-using Pinger3.Services.Popout.Factories;
 using Pinger3.ViewModels.Controls;
+using Pinger3.ViewModels.Controls.Factories;
 using R3;
 
 namespace Pinger3.ViewModels.PageViewModels;
@@ -16,16 +18,6 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
 {
     private readonly PopoutEndpointViewModelFactory _factory;
     private readonly IDisposable _subscriptions;
-
-    //TODO: BindStyles
-    [ObservableProperty]
-    public partial bool ClickThrough { get; set; }
-
-    [ObservableProperty]
-    public partial double Opacity { get; set; } = 1;
-
-    [ObservableProperty]
-    public partial string SelectedStyleClassName { get; set; } = "CompactResponseTime";
 
     public PopoutWindowViewModel(IPopoutManager popoutManager, PopoutEndpointViewModelFactory factory,
         IEventNotifier<PingEvent> pingEvents, IEventNotifier<EndpointEvent> endpointEvents,
@@ -56,10 +48,17 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
                 .Subscribe(OnPopoutEvent));
     }
 
+    [ObservableProperty] public partial string SelectedStyleClassName { get; set; } = "CompactResponseTime";
+
     public void Dispose()
     {
         _subscriptions.Dispose();
     }
+
+    //TODO: BindStyles
+    [ObservableProperty] public partial bool ClickThrough { get; set; }
+
+    [ObservableProperty] public partial double Opacity { get; set; } = 1;
 
     public ObservableCollection<IPopoutEndpointViewModel> PingViewModels { get; } = [];
 

@@ -1,5 +1,5 @@
 ﻿using Avalonia.Controls;
-using Pinger3.Models;
+using Pinger3.Core.Models;
 
 namespace Pinger3.Services;
 

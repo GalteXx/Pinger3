@@ -1,14 +1,10 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Pinger3.Models;
+using Pinger3.Core;
 using Pinger3.Models.Events;
+using Pinger3.Pinging;
 using Pinger3.Services;
-using Pinger3.Services.Events;
-using Pinger3.Services.Migration;
-using Pinger3.Services.Pinging;
 using Pinger3.Services.Popout;
-using Pinger3.Services.Popout.Factories;
-using Pinger3.Services.Settings;
-using Pinger3.Services.Storage.Sqlite;
+using Pinger3.Storage;
 using Pinger3.ViewModels.Controls.Factories;
 using Pinger3.ViewModels.PageViewModels;
 using Pinger3.Views;
@@ -17,120 +13,44 @@ namespace Pinger3;
 
 public static class ServiceCollectionExtensions
 {
-    public static void AddCommonServices(this IServiceCollection collection)
+    extension(IServiceCollection serviceCollection)
     {
-        collection.AddSingleton<IWindowService, WindowService>();
-        collection.AddSingleton<TrayIconService>();
+        public void AddCommonServices()
+        {
+            serviceCollection.AddCoreServices();
+            serviceCollection.AddStorageServices();
+            serviceCollection.AddPingingServices();
 
-        AddStorageServices(collection);
-        AddPingServices(collection);
-        AddPopoutServices(collection);
+            serviceCollection.AddSingleton<IWindowService, WindowService>();
+            serviceCollection.AddSingleton<TrayIconService>();
 
-        AddViewModels(collection);
-        AddWindows(collection);
-    }
+            serviceCollection.AddPopoutServices();
+            serviceCollection.AddViewModels();
+            serviceCollection.AddWindows();
+        }
 
-    private static void AddPopoutServices(IServiceCollection collection)
-    {
-        collection.AddTransient<IPopoutManager, PopoutManager>();
-        collection.AddEventAggregator<PopoutEvent>();
-    }
+        private void AddPopoutServices()
+        {
+            serviceCollection.AddTransient<IPopoutManager, PopoutManager>();
+            serviceCollection.AddEventAggregator<PopoutEvent>();
+        }
 
-    private static void AddStorageServices(IServiceCollection collection)
-    {
-        collection.AddTransient<SqliteConnectionFactory>();
-        collection.AddTransient<SqliteExecutor>();
-        collection.AddTransient<PersistentDataMigrator>();
-        collection.AddTransient<ICacheLoader, CacheLoader>();
+        private void AddViewModels()
+        {
+            serviceCollection.AddTransient<IPingTargetViewModelFactory, PingTargetViewModelFactory>();
+            serviceCollection.AddTransient<PopoutEndpointViewModelFactory>();
 
-        collection.AddSingleton<SettingsRegistry>();
+            serviceCollection.AddTransient<IPopoutWindowViewModel, PopoutWindowViewModel>();
+            serviceCollection.AddTransient<IMainWindowViewModel, MainWindowViewModel>();
+            serviceCollection.AddScoped<IEndpointEditorViewModel, EndpointEditorViewModel>();
+        }
 
-        collection.AddSqliteCreatableEntity<EndpointModel, NewEndpoint, EndpointSqliteDescriptor>();
-        collection.AddSqliteMembership<ActiveEndpoint>("active_endpoint");
-        collection.AddSqliteMembership<PopoutEndpoint>("popout_endpoint");
-        collection.AddSqliteEntity<SettingEntry, SettingSqliteDescriptor>();
-
-        collection.AddTransient<IEndpointRepository, EndpointRepository>();
-        collection.AddTransient<ISettingsRepository, SettingsRepository>();
-
-        collection.AddEventAggregator<EndpointEvent>();
-        collection.AddEventAggregator<SettingEntry>();
-    }
-
-    private static IServiceCollection AddSqliteEntity<TEntity, TDescriptor>(this IServiceCollection collection)
-        where TEntity : class, IKeyedEntity
-        where TDescriptor : class, ISqliteEntityDescriptor<TEntity>
-    {
-        collection.AddSingleton<IEntityCache<TEntity>, InMemoryEntityCache<TEntity>>();
-        collection.AddTransient<ISqliteEntityDescriptor<TEntity>, TDescriptor>();
-        collection.AddTransient<IEntityStorage<TEntity>, SqliteEntityStorage<TEntity>>();
-        collection.AddTransient<IEntityCacheLoader, EntityCacheLoader<TEntity>>();
-        return collection;
-    }
-
-    private static IServiceCollection AddSqliteCreatableEntity<TEntity, TDraft, TDescriptor>(
-        this IServiceCollection collection)
-        where TEntity : class, IKeyedEntity
-        where TDescriptor : class, ISqliteCreatableDescriptor<TEntity, TDraft>
-    {
-        collection.AddSqliteEntity<TEntity, TDescriptor>();
-        collection.AddTransient<ISqliteCreatableDescriptor<TEntity, TDraft>, TDescriptor>();
-        collection
-            .AddTransient<ICreatableEntityStorage<TEntity, TDraft>, SqliteCreatableEntityStorage<TEntity, TDraft>>();
-        return collection;
-    }
-
-    private static IServiceCollection AddSqliteMembership<TMembership>(
-        this IServiceCollection collection,
-        string tableName)
-        where TMembership : class, IEndpointMembership<TMembership>
-    {
-        collection.AddSingleton<IEntityCache<TMembership>, InMemoryEntityCache<TMembership>>();
-        collection.AddSingleton<ISqliteEntityDescriptor<TMembership>>(_ =>
-            new EndpointMembershipSqliteDescriptor<TMembership>(tableName));
-        collection.AddTransient<IEntityStorage<TMembership>, SqliteEntityStorage<TMembership>>();
-        collection.AddTransient<IEntityCacheLoader, EntityCacheLoader<TMembership>>();
-        collection.AddTransient<IEndpointMembershipRegistry<TMembership>, EndpointMembershipRegistry<TMembership>>();
-        return collection;
-    }
-
-    private static void AddPingServices(IServiceCollection collection)
-    {
-        collection.AddEventAggregator<PingEvent>();
-
-        collection.AddSingleton<IPingScheduler, PingScheduler>();
-
-        collection.AddTransient<ScheduleLoader>();
-
-        collection.AddTransient<IPingTransport, PingTransport>();
-        collection.AddTransient<IPingManager, PingManager>();
-        collection.AddTransient<AddressResolver>();
-        collection.AddTransient<IEndpointRuntimeFactory, EndpointRuntimeFactory>();
-        collection.AddTransient<EndpointUpdateResolver>();
-    }
-
-    private static void AddViewModels(IServiceCollection collection)
-    {
-        collection.AddTransient<IPingTargetViewModelFactory, PingTargetViewModelFactory>();
-        collection.AddTransient<PopoutEndpointViewModelFactory>();
-
-        collection.AddTransient<IPopoutWindowViewModel, PopoutWindowViewModel>();
-        collection.AddTransient<IMainWindowViewModel, MainWindowViewModel>();
-        collection.AddScoped<IEndpointEditorViewModel, EndpointEditorViewModel>();
-    }
-
-    private static void AddWindows(IServiceCollection collection)
-    {
-        collection.AddSingleton(sp => new PopoutWindow(sp.GetRequiredService<IPopoutWindowViewModel>()));
-        collection.AddTransient(sp => new MainWindow(sp.GetRequiredService<IMainWindowViewModel>()));
-        collection.AddScoped(sp => new EndpointEditorWindow(sp.GetRequiredService<IEndpointEditorViewModel>()));
-    }
-
-    private static IServiceCollection AddEventAggregator<TEvent>(this IServiceCollection collection)
-    {
-        collection.AddSingleton<EventAggregator<TEvent>>();
-        collection.AddSingleton<IEventNotifier<TEvent>>(sp => sp.GetRequiredService<EventAggregator<TEvent>>());
-        collection.AddSingleton<IEventPublisher<TEvent>>(sp => sp.GetRequiredService<EventAggregator<TEvent>>());
-        return collection;
+        private void AddWindows()
+        {
+            serviceCollection.AddSingleton(sp => new PopoutWindow(sp.GetRequiredService<IPopoutWindowViewModel>()));
+            serviceCollection.AddTransient(sp => new MainWindow(sp.GetRequiredService<IMainWindowViewModel>()));
+            serviceCollection.AddScoped(sp =>
+                new EndpointEditorWindow(sp.GetRequiredService<IEndpointEditorViewModel>()));
+        }
     }
 }

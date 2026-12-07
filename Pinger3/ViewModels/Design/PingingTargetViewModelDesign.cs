@@ -1,7 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
-using Pinger3.Models;
-using Pinger3.Models.Events;
+using Pinger3.Core.Models;
+using Pinger3.Pinging.Events;
 using Pinger3.ViewModels.Controls;
 
 namespace Pinger3.ViewModels.Design;

@@ -1,7 +1,7 @@
 ﻿using System;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Pinger3.Models;
-using Pinger3.Models.Events;
+using Pinger3.Core.Models;
+using Pinger3.Pinging.Events;
 
 namespace Pinger3.ViewModels.Controls;
 

@@ -1,3 +1,5 @@
+using Pinger3.Core.Models;
+
 namespace Pinger3.Models.Events;
 
 public abstract record PopoutEvent(string EndpointId);

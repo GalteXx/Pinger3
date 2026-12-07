@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="using:Pinger3.TemplateControls">
+        xmlns:controls="using:Pinger3.TemplateControls"
+        xmlns:converters="using:Pinger3.Converters">
     <Design.PreviewWith>
         <controls:TimeSpanPicker Value="10:11:12.004" />
     </Design.PreviewWith>
@@ -28,19 +29,19 @@
                     </StackPanel.Styles>
                     <NumericUpDown Maximum="59"
                                    Value="{TemplateBinding Hours, Mode=TwoWay,
-                    Converter={x:Static controls:IntToDecimalConverter.Instance}}" />
+                    Converter={x:Static converters:IntToDecimalConverter.Instance}}" />
                     <TextBlock Text=":" />
                     <NumericUpDown Maximum="59"
                                    Value="{TemplateBinding Minutes, Mode=TwoWay,
-                    Converter={x:Static controls:IntToDecimalConverter.Instance}}" />
+                    Converter={x:Static converters:IntToDecimalConverter.Instance}}" />
                     <TextBlock Text=":" />
                     <NumericUpDown Maximum="59"
                                    Value="{TemplateBinding Seconds, Mode=TwoWay,
-                    Converter={x:Static controls:IntToDecimalConverter.Instance}}" />
+                    Converter={x:Static converters:IntToDecimalConverter.Instance}}" />
                     <TextBlock Text="." />
                     <NumericUpDown Maximum="999"
                                    Value="{TemplateBinding Milliseconds, Mode=TwoWay, 
-                    Converter={x:Static controls:IntToDecimalConverter.Instance}}" />
+                    Converter={x:Static converters:IntToDecimalConverter.Instance}}" />
                 </StackPanel>
             </ControlTemplate>
         </Setter>

@@ -9,9 +9,10 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
+using Pinger3.Pinging;
 using Pinger3.Services;
-using Pinger3.Services.Migration;
-using Pinger3.Services.Pinging;
+using Pinger3.Storage.Cache;
+using Pinger3.Storage.Migration;
 using Pinger3.Views;
 
 namespace Pinger3;
@@ -57,24 +58,23 @@ public class App : Application
 
     private static async Task StartAsync(ServiceProvider services, CancellationToken ct)
     {
-        var migrator = services.GetRequiredService<PersistentDataMigrator>();
-        await migrator.MigrateAsync();
+        var migrator = services.GetRequiredService<IStorageMigrator>();
+        await migrator.MigrateAsync(ct);
 
         // TODO: Loading screen with closing option
 
         var cacheLoader = services.GetRequiredService<ICacheLoader>();
         await cacheLoader.LoadApplicationCacheAsync(ct);
-        var scheduleLoader = services.GetRequiredService<ScheduleLoader>();
+        var scheduleLoader = services.GetRequiredService<IScheduleLoader>();
         await scheduleLoader.LoadScheduleAsync(ct);
 
         services.GetRequiredService<IWindowService>().ShowWindow<MainWindow>();
         services.GetRequiredService<TrayIconService>().Show();
 
         var schedulerTask = services.GetRequiredService<IPingScheduler>().RunAsync(ct);
-        _ = schedulerTask.ContinueWith(t =>
-        {
-            Debug.WriteLine($"Unhandled exception in PingScheduler: {t.Exception?.Flatten()}");
-        }, TaskContinuationOptions.OnlyOnFaulted);
+        _ = schedulerTask.ContinueWith(
+            t => { Debug.WriteLine($"Unhandled exception in PingScheduler: {t.Exception?.Flatten()}"); },
+            TaskContinuationOptions.OnlyOnFaulted);
     }
 
     private void DisableAvaloniaDataAnnotationValidation()

@@ -1,7 +1,6 @@
-using Pinger3.Models;
-using Pinger3.ViewModels.Controls;
+using Pinger3.Core.Models;
 
-namespace Pinger3.Services.Popout.Factories;
+namespace Pinger3.ViewModels.Controls.Factories;
 
 public class PopoutEndpointViewModelFactory
 {

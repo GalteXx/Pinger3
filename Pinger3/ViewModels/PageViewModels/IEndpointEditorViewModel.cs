@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Pinger3.Models;
+using Pinger3.Core.Models;
 
 namespace Pinger3.ViewModels.PageViewModels;
 
