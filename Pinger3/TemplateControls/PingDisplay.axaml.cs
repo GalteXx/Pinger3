@@ -64,10 +64,8 @@ public class PingDisplay : TemplatedControl
     private void UpdateStyleClasses(string? oldClasses, string? newClasses)
     {
         if (!string.IsNullOrWhiteSpace(oldClasses))
-        {
             foreach (var className in oldClasses.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 Classes.Set(className, false);
-        }
 
         if (string.IsNullOrWhiteSpace(newClasses))
             return;

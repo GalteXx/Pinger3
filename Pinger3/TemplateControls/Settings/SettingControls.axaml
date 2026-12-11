@@ -282,14 +282,17 @@
         <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > ContentPresenter">
             <Setter Property="Margin" Value="16,0" />
         </Style>
-        <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > ContentPresenter:nth-child(n+2)">
+        <Style
+            Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > ContentPresenter:nth-child(n+2)">
             <Setter Property="BorderBrush" Value="{DynamicResource SecondaryColor}" />
             <Setter Property="BorderThickness" Value="0,1,0,0" />
         </Style>
-        <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > :is(settings|SettingControlBase)">
+        <Style
+            Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > :is(settings|SettingControlBase)">
             <Setter Property="Margin" Value="16,0" />
         </Style>
-        <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > :is(settings|SettingControlBase):nth-child(n+2)">
+        <Style
+            Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > :is(settings|SettingControlBase):nth-child(n+2)">
             <Setter Property="BorderBrush" Value="{DynamicResource SecondaryColor}" />
             <Setter Property="BorderThickness" Value="0,1,0,0" />
         </Style>

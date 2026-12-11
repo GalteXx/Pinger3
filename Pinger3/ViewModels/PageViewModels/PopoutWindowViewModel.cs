@@ -55,12 +55,12 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
                 .Subscribe(OnPopoutEvent));
     }
 
-    [ObservableProperty] public partial string EndpointStyle { get; set; }
-
     public void Dispose()
     {
         _subscriptions.Dispose();
     }
+
+    [ObservableProperty] public partial string EndpointStyle { get; set; }
 
     [ObservableProperty] public partial bool ClickThrough { get; set; }
 
