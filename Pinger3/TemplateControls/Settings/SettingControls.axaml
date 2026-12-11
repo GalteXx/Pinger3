@@ -1,0 +1,297 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:scg="using:System.Collections.Generic"
+        xmlns:ctrls="using:Pinger3.TemplateControls"
+        xmlns:settings="using:Pinger3.TemplateControls.Settings">
+    <Design.PreviewWith>
+        <Border Background="{DynamicResource BackgroundColor}" Padding="20" Width="560">
+            <settings:SettingsCategoryControl DisplayName="Popout"
+                                              Description="Behaviour and appearance of a popout widget">
+                <settings:BoolSettingControl DisplayName="Show on app start"
+                                             Description="Should widget open by default when the App is launched"
+                                             Value="True" Padding="20" />
+                <settings:ChoiceSettingControl DisplayName="Endpoint style"
+                                               Description="Visual style of endpoints displayed in the popout widget"
+                                               Value="Default" Padding="20">
+                    <settings:ChoiceSettingControl.Options>
+                        <scg:List x:TypeArguments="x:String">
+                            <x:String>Default</x:String>
+                            <x:String>CompactPing</x:String>
+                            <x:String>CompactResponseTime</x:String>
+                            <x:String>ResponseTimeOnly</x:String>
+                        </scg:List>
+                    </settings:ChoiceSettingControl.Options>
+                </settings:ChoiceSettingControl>
+                <settings:TimeSpanSettingControl DisplayName="Refresh interval"
+                                                 Description="Delay between consecutive updates"
+                                                 Value="00:00:01.000"
+                                                 Min="00:00:00.100"
+                                                 Max="00:05:00.000" Padding="20" />
+            </settings:SettingsCategoryControl>
+        </Border>
+    </Design.PreviewWith>
+
+    <!-- Shared base styling & scoped FluentTheme tokens for all setting controls -->
+    <Style Selector=":is(settings|SettingControlBase)">
+        <Style.Resources>
+            <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+
+            <!-- TextBox / NumericUpDown (TimeSpanPicker) flat dark tokens -->
+            <SolidColorBrush x:Key="TextControlBackground" Color="#040D12" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#08161E" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#08161E" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#183D3D" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#807A49" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#807A49" />
+            <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFFF" />
+
+            <!-- CheckBox flat dark tokens -->
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#040D12" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#08161E" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" Color="#0D2228" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#183D3D" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#807A49" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#807A49" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#807A49" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#948D56" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#6B663C" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#807A49" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#948D56" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#6B663C" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF" />
+
+            <!-- ComboBox flat dark tokens -->
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#040D12" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#08161E" />
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#0D2228" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#183D3D" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#807A49" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#807A49" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="#807A49" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#040D12" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#183D3D" />
+            <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#A6FFFFFF" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#29807A49" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#0D2228" />
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#3D807A49" />
+        </Style.Resources>
+
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+
+        <Style Selector="^ /template/ TextBlock.setting-label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="^ /template/ TextBlock.setting-range">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#A6FFFFFF" />
+        </Style>
+
+        <Style Selector="^ /template/ Border.setting-info-badge">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource BackgroundColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Help" />
+            <Setter Property="ToolTip.ShowDelay" Value="120" />
+        </Style>
+        <Style Selector="^ /template/ Border.setting-info-badge > TextBlock">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#A6FFFFFF" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^ /template/ Border.setting-info-badge:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            <Setter Property="Background" Value="#29807A49" />
+        </Style>
+        <Style Selector="^ /template/ Border.setting-info-badge:pointerover > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}" />
+        </Style>
+    </Style>
+
+    <!-- Flat dark ToolTip attached to setting info badges -->
+    <Style Selector="Border.setting-info-badge ToolTip">
+        <Setter Property="Background" Value="#08161E" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SecondaryColor}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MaxWidth" Value="280" />
+    </Style>
+
+    <!-- BoolSettingControl (CheckBox) -->
+    <Style Selector="settings|BoolSettingControl">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Classes="setting-label" Text="{TemplateBinding DisplayName}" />
+                            <Border Classes="setting-info-badge"
+                                    IsVisible="{TemplateBinding HasDescription}"
+                                    ToolTip.Tip="{TemplateBinding Description}">
+                                <TextBlock Text="?" />
+                            </Border>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{TemplateBinding Value, Mode=TwoWay}"
+                                  MinWidth="0" MinHeight="0" Padding="0"
+                                  CornerRadius="0" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- ChoiceSettingControl (Flat 1px-bordered ComboBox) -->
+    <Style Selector="settings|ChoiceSettingControl">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Classes="setting-label" Text="{TemplateBinding DisplayName}" />
+                            <Border Classes="setting-info-badge"
+                                    IsVisible="{TemplateBinding HasDescription}"
+                                    ToolTip.Tip="{TemplateBinding Description}">
+                                <TextBlock Text="?" />
+                            </Border>
+                        </StackPanel>
+                        <ComboBox Grid.Column="1"
+                                  ItemsSource="{TemplateBinding Options}"
+                                  SelectedItem="{TemplateBinding Value, Mode=TwoWay}"
+                                  Background="{DynamicResource BackgroundColor}"
+                                  Foreground="{DynamicResource PrimaryColor}"
+                                  BorderBrush="{DynamicResource SecondaryColor}"
+                                  BorderThickness="1"
+                                  CornerRadius="0"
+                                  MinHeight="30"
+                                  MinWidth="210"
+                                  Padding="10,4"
+                                  FontSize="13"
+                                  VerticalAlignment="Center"
+                                  HorizontalContentAlignment="Left" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- TimeSpanSettingControl (Segmented TimeSpanPicker + simple range tip) -->
+    <Style Selector="settings|TimeSpanSettingControl">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="setting-label" Text="{TemplateBinding DisplayName}" />
+                                <Border Classes="setting-info-badge"
+                                        IsVisible="{TemplateBinding HasDescription}"
+                                        ToolTip.Tip="{TemplateBinding Description}">
+                                    <TextBlock Text="?" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Classes="setting-range"
+                                       Text="{TemplateBinding RangeText}"
+                                       IsVisible="{TemplateBinding HasRangeText}" />
+                        </StackPanel>
+                        <ctrls:TimeSpanPicker Grid.Column="1"
+                                              Value="{TemplateBinding Value, Mode=TwoWay}"
+                                              VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ ctrls|TimeSpanPicker NumericUpDown">
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource BackgroundColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+    </Style>
+
+    <!-- SettingsCategoryControl (Grouped category header + inset 1px row dividers) -->
+    <Style Selector="settings|SettingsCategoryControl">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{DynamicResource BackgroundColor}"
+                        BorderBrush="{DynamicResource SecondaryColor}"
+                        BorderThickness="1"
+                        CornerRadius="0">
+                    <StackPanel>
+                        <Border Background="#08161E"
+                                BorderBrush="{DynamicResource SecondaryColor}"
+                                BorderThickness="0,0,0,1"
+                                Padding="16,12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{TemplateBinding DisplayName}"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryColor}" />
+                                <TextBlock Text="{TemplateBinding Description}"
+                                           IsVisible="{TemplateBinding HasDescription}"
+                                           FontSize="12"
+                                           Foreground="#A6FFFFFF" />
+                            </StackPanel>
+                        </Border>
+                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </StackPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- Inset horizontal alignment & 1px dividers for both ItemsSource (ContentPresenter) and direct XAML children -->
+        <Style Selector="^ :is(settings|SettingControlBase)">
+            <Setter Property="Padding" Value="0,12" />
+        </Style>
+        <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > ContentPresenter">
+            <Setter Property="Margin" Value="16,0" />
+        </Style>
+        <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > ContentPresenter:nth-child(n+2)">
+            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryColor}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > :is(settings|SettingControlBase)">
+            <Setter Property="Margin" Value="16,0" />
+        </Style>
+        <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > :is(settings|SettingControlBase):nth-child(n+2)">
+            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryColor}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+    </Style>
+</Styles>
