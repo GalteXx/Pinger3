@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Pinger3.Core.Settings.Definitions;
 
 namespace Pinger3.Core.Settings;
 

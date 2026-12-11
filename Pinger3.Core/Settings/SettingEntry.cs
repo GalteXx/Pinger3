@@ -1,3 +1,4 @@
+using Pinger3.Core.Settings.Definitions;
 using Pinger3.Core.Storage;
 
 namespace Pinger3.Core.Settings;
