@@ -1,0 +1,61 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- TextBox / NumericUpDown -->
+    <StaticResource x:Key="TextControlBackground" ResourceKey="SurfaceBrush" />
+    <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="SurfaceElevatedBrush" />
+    <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="SurfaceElevatedBrush" />
+    <StaticResource x:Key="TextControlBorderBrush" ResourceKey="BorderDefaultBrush" />
+    <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="TextControlForeground" ResourceKey="ForegroundPrimaryBrush" />
+    <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="ForegroundPrimaryBrush" />
+    <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="ForegroundPrimaryBrush" />
+
+    <!-- CheckBox -->
+    <StaticResource x:Key="CheckBoxCheckBackgroundFillUnchecked" ResourceKey="SurfaceBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" ResourceKey="SurfaceElevatedBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPressed" ResourceKey="SurfaceActiveBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="BorderDefaultBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="AccentHoverBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="AccentPressedBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="AccentHoverBrush" />
+    <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="AccentPressedBrush" />
+    <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="ForegroundOnAccentBrush" />
+    <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="ForegroundOnAccentBrush" />
+    <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="ForegroundOnAccentBrush" />
+
+    <!-- ComboBox -->
+    <StaticResource x:Key="ComboBoxBackground" ResourceKey="SurfaceBrush" />
+    <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="SurfaceElevatedBrush" />
+    <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="SurfaceActiveBrush" />
+    <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="BorderDefaultBrush" />
+    <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="ComboBoxBorderBrushFocused" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="SurfaceBrush" />
+    <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="BorderDefaultBrush" />
+    <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="ForegroundMutedBrush" />
+    <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="SurfaceActiveBrush" />
+    <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="AccentSubtleBrush" />
+    <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="AccentSubtleHoverBrush" />
+
+    <!-- Button -->
+    <StaticResource x:Key="ButtonBackground" ResourceKey="SurfaceBrush" />
+    <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SurfaceElevatedBrush" />
+    <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SurfaceActiveBrush" />
+    <StaticResource x:Key="ButtonBorderBrush" ResourceKey="BorderDefaultBrush" />
+    <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="AccentPressedBrush" />
+    <StaticResource x:Key="ButtonForeground" ResourceKey="ForegroundPrimaryBrush" />
+    <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="ForegroundPrimaryBrush" />
+    <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="ForegroundPrimaryBrush" />
+
+    <!-- ToolTip -->
+    <StaticResource x:Key="ToolTipBackground" ResourceKey="SurfaceElevatedBrush" />
+    <StaticResource x:Key="ToolTipForeground" ResourceKey="ForegroundPrimaryBrush" />
+    <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="BorderDefaultBrush" />
+</ResourceDictionary>

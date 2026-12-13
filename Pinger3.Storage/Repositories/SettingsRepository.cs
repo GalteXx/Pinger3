@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Pinger3.Core.Events;
 using Pinger3.Core.Settings;
+using Pinger3.Core.Settings.Definitions;
 using Pinger3.Core.Storage;
 using Pinger3.Storage.Cache;
 

@@ -1,6 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
-using Pinger3.Core.Settings;
+using Pinger3.Core.Settings.Definitions;
 
 namespace Pinger3.Core.Storage;
 

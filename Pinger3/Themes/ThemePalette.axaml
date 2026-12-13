@@ -1,0 +1,193 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Design.PreviewWith>
+        <StackPanel Orientation="Horizontal" Spacing="16" Margin="16">
+            <ThemeVariantScope RequestedThemeVariant="Light">
+                <Border Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        Padding="12">
+                    <StackPanel Spacing="6" Width="220">
+                        <TextBlock Text="Light Theme" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        <Border Height="28" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1">
+                            <TextBlock Text="Surface" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceElevatedBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1">
+                            <TextBlock Text="SurfaceElevated" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceActiveBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1">
+                            <TextBlock Text="SurfaceActive" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+                            <TextBlock Text="ForegroundMuted / BorderStrong" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundMutedBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentBrush}">
+                            <TextBlock Text="Accent / OnAccent" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundOnAccentBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentHoverBrush}">
+                            <TextBlock Text="AccentHover" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundOnAccentBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentPressedBrush}">
+                            <TextBlock Text="AccentPressed" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundOnAccentBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentSubtleBrush}">
+                            <TextBlock Text="AccentSubtle" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentSubtleHoverBrush}">
+                            <TextBlock Text="AccentSubtleHover" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1">
+                            <TextBlock Text="Error" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ErrorBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1">
+                            <TextBlock Text="Danger" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource DangerBrush}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </ThemeVariantScope>
+            <ThemeVariantScope RequestedThemeVariant="Dark">
+                <Border Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        Padding="12">
+                    <StackPanel Spacing="6" Width="220">
+                        <TextBlock Text="Dark Theme" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        <Border Height="28" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1">
+                            <TextBlock Text="Surface" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceElevatedBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1">
+                            <TextBlock Text="SurfaceElevated" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceActiveBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1">
+                            <TextBlock Text="SurfaceActive" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+                            <TextBlock Text="ForegroundMuted / BorderStrong" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundMutedBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentBrush}">
+                            <TextBlock Text="Accent / OnAccent" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundOnAccentBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentHoverBrush}">
+                            <TextBlock Text="AccentHover" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundOnAccentBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentPressedBrush}">
+                            <TextBlock Text="AccentPressed" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundOnAccentBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentSubtleBrush}">
+                            <TextBlock Text="AccentSubtle" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource AccentSubtleHoverBrush}">
+                            <TextBlock Text="AccentSubtleHover" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundPrimaryBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1">
+                            <TextBlock Text="Error" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ErrorBrush}" />
+                        </Border>
+                        <Border Height="28" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1">
+                            <TextBlock Text="Danger" Margin="8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource DangerBrush}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </ThemeVariantScope>
+        </StackPanel>
+    </Design.PreviewWith>
+
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="ControlTokens.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Surfaces -->
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#F3F6F7" />
+            <SolidColorBrush x:Key="SurfaceActiveBrush" Color="#E6ECEF" />
+
+            <!-- Foregrounds -->
+            <SolidColorBrush x:Key="ForegroundPrimaryBrush" Color="#10181C" />
+            <SolidColorBrush x:Key="ForegroundMutedBrush" Color="#9910181C" />
+            <SolidColorBrush x:Key="ForegroundOnAccentBrush" Color="#FFFFFF" />
+
+            <!-- Borders -->
+            <SolidColorBrush x:Key="BorderDefaultBrush" Color="#B8C4C9" />
+            <SolidColorBrush x:Key="BorderStrongBrush" Color="#10181C" />
+
+            <!-- Accent -->
+            <SolidColorBrush x:Key="AccentBrush" Color="#7C5CBF" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="#6A4BAA" />
+            <SolidColorBrush x:Key="AccentPressedBrush" Color="#583D91" />
+            <SolidColorBrush x:Key="AccentSubtleBrush" Color="#247C5CBF" />
+            <SolidColorBrush x:Key="AccentSubtleHoverBrush" Color="#387C5CBF" />
+
+            <!-- Status -->
+            <SolidColorBrush x:Key="ErrorBrush" Color="#C62828" />
+            <SolidColorBrush x:Key="DangerBrush" Color="#8B0000" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="ControlTokens.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Surfaces -->
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#040D12" />
+            <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#08161E" />
+            <SolidColorBrush x:Key="SurfaceActiveBrush" Color="#0D2228" />
+
+            <!-- Foregrounds -->
+            <SolidColorBrush x:Key="ForegroundPrimaryBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ForegroundMutedBrush" Color="#A6FFFFFF" />
+            <SolidColorBrush x:Key="ForegroundOnAccentBrush" Color="#FFFFFF" />
+
+            <!-- Borders -->
+            <SolidColorBrush x:Key="BorderDefaultBrush" Color="#183D3D" />
+            <SolidColorBrush x:Key="BorderStrongBrush" Color="#FFFFFF" />
+
+            <!-- Accent -->
+            <SolidColorBrush x:Key="AccentBrush" Color="#807A49" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="#948D56" />
+            <SolidColorBrush x:Key="AccentPressedBrush" Color="#6B663C" />
+            <SolidColorBrush x:Key="AccentSubtleBrush" Color="#29807A49" />
+            <SolidColorBrush x:Key="AccentSubtleHoverBrush" Color="#3D807A49" />
+
+            <!-- Status -->
+            <SolidColorBrush x:Key="ErrorBrush" Color="#E06C75" />
+            <SolidColorBrush x:Key="DangerBrush" Color="#A82E38" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

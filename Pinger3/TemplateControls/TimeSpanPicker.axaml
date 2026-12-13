@@ -19,7 +19,6 @@
                             <Setter Property="MinHeight" Value="20" />
                             <Setter Property="Padding" Value="0" />
                             <Setter Property="VerticalAlignment" Value="Center" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource SecondaryColor}" />
                         </Style>
                         <Style Selector="TextBlock">
                             <Setter Property="FontSize" Value="20" />

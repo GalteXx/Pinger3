@@ -1,0 +1,50 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="ThemePalette.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <FluentTheme>
+        <FluentTheme.Palettes>
+            <ColorPaletteResources x:Key="Light"
+                                   RegionColor="#FFFFFF"
+                                   Accent="#7C5CBF"
+                                   ErrorText="#C62828"
+                                   BaseHigh="#10181C"
+                                   BaseMediumHigh="#CC10181C"
+                                   BaseMedium="#9910181C"
+                                   BaseMediumLow="#6610181C"
+                                   BaseLow="#3310181C"
+                                   AltHigh="#FFFFFF"
+                                   ChromeLow="#F3F6F7"
+                                   ChromeMediumLow="#E6ECEF"
+                                   ChromeMedium="#DAE2E6"
+                                   ChromeHigh="#B8C4C9"
+                                   ChromeAltLow="#3B494F"
+                                   ListLow="#E6ECEF"
+                                   ListMedium="#247C5CBF" />
+            <ColorPaletteResources x:Key="Dark"
+                                   RegionColor="#040D12"
+                                   Accent="#807A49"
+                                   ErrorText="#E06C75"
+                                   BaseHigh="#FFFFFF"
+                                   BaseMediumHigh="#CCFFFFFF"
+                                   BaseMedium="#A6FFFFFF"
+                                   BaseMediumLow="#66FFFFFF"
+                                   BaseLow="#33FFFFFF"
+                                   AltHigh="#040D12"
+                                   ChromeLow="#08161E"
+                                   ChromeMediumLow="#0D2228"
+                                   ChromeMedium="#112C31"
+                                   ChromeHigh="#183D3D"
+                                   ChromeAltLow="#C8D6D6"
+                                   ListLow="#0D2228"
+                                   ListMedium="#29807A49" />
+        </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+</Styles>

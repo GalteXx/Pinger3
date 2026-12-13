@@ -23,9 +23,9 @@
 
     <Grid RowDefinitions="25, 50 *">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10, 15" Grid.Row="1" />
-        <DataGrid Margin="10" BorderBrush="{DynamicResource SecondaryColor}" BorderThickness="1"
+        <DataGrid Margin="10" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                   GridLinesVisibility="Horizontal"
-                  Background="{DynamicResource BackgroundColor}" Grid.Row="2"
+                  Background="{DynamicResource SurfaceBrush}" Grid.Row="2"
                   ItemsSource="{Binding Endpoints}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Name" Binding="{Binding Name}" />
@@ -61,8 +61,7 @@
                 <DataGridTemplateColumn Header="Active">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <CheckBox Foreground="{DynamicResource PrimaryColor}"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
                                       IsChecked="{Binding IsActive, Mode=TwoWay}"
                                       Command="{Binding #MainWindowInstance.DataContext.TogglePingingCommand}"
                                       CommandParameter="{Binding Id}" />
@@ -72,8 +71,7 @@
                 <DataGridTemplateColumn Header="Popout">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <CheckBox Foreground="{DynamicResource PrimaryColor}"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
                                       IsChecked="{Binding IsPopout, Mode=TwoWay}"
                                       Command="{Binding #MainWindowInstance.DataContext.TogglePopoutCommand}"
                                       CommandParameter="{Binding Id}" />
@@ -83,12 +81,10 @@
                 <DataGridTemplateColumn Header="Edit">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button Foreground="{DynamicResource PrimaryColor}" Padding="5, 3"
+                            <Button Padding="5, 3"
                                     HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Content="Edit"
                                     Command="{Binding #MainWindowInstance.DataContext.EditEndpointCommand}"
-                                    BorderBrush="{DynamicResource SecondaryColor}"
-                                    Background="{DynamicResource BackgroundColor}"
                                     CommandParameter="{Binding Id}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -98,7 +94,6 @@
         <Button Grid.Row="2"
                 VerticalAlignment="Bottom" HorizontalAlignment="Right"
                 Margin="20" Padding="0"
-                BorderBrush="{DynamicResource SecondaryColor}" Background="{DynamicResource BackgroundColor}"
                 Command="{Binding CreateNewEndpointCommand}">
             <TextBlock Text="+" FontSize="30" Margin="10, 0" />
         </Button>

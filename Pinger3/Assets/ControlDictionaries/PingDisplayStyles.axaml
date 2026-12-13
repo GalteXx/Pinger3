@@ -22,9 +22,9 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="PART_Root" BorderThickness="1" ClipToBounds="True"
-                        BorderBrush="{DynamicResource PrimaryColor}"
+                        BorderBrush="{DynamicResource BorderStrongBrush}"
                         Padding="5, 0"
-                        Background="{DynamicResource BackgroundColor}">
+                        Background="{DynamicResource SurfaceBrush}">
                     <Grid RowDefinitions="Auto,Auto,Auto,Auto">
                         <TextBlock Name="PartName" Grid.Row="0"
                                    Text="{TemplateBinding AddressName}" />
@@ -33,7 +33,7 @@
 
                         <Grid Name="PartPing" Grid.Row="2" ColumnDefinitions="12,*">
                             <Border Margin="0,2" CornerRadius="5" BorderThickness="1"
-                                    BorderBrush="{DynamicResource SecondaryColor}"
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
                                     Background="{TemplateBinding Ping, Converter={StaticResource TimespanToColorConverter}}" />
                             <TextBlock Grid.Column="1" Margin="3, 0,0,0"
                                        Text="{TemplateBinding Ping, Converter={StaticResource TimespanToStringConverter}}" />
@@ -41,7 +41,7 @@
 
                         <Grid Name="PartResponse" Grid.Row="3" ColumnDefinitions="12,*">
                             <Border Margin="0,2" CornerRadius="5" BorderThickness="1"
-                                    BorderBrush="{DynamicResource SecondaryColor}"
+                                    BorderBrush="{DynamicResource BorderDefaultBrush}"
                                     Background="{TemplateBinding ResponseWaitingTime, Converter={StaticResource TimespanToColorConverter}}" />
                             <TextBlock Grid.Column="1" Margin="3, 0,0,0"
                                        Text="{TemplateBinding ResponseWaitingTime, Converter={StaticResource TimespanToStringConverter}}" />
