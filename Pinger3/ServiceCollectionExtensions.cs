@@ -43,6 +43,7 @@ public static class ServiceCollectionExtensions
             serviceCollection.AddTransient<IPopoutWindowViewModel, PopoutWindowViewModel>();
             serviceCollection.AddTransient<IMainWindowViewModel, MainWindowViewModel>();
             serviceCollection.AddScoped<IEndpointEditorViewModel, EndpointEditorViewModel>();
+            serviceCollection.AddScoped<ISettingsWindowViewModel, SettingsWindowViewModel>();
         }
 
         private void AddWindows()
@@ -51,6 +52,8 @@ public static class ServiceCollectionExtensions
             serviceCollection.AddTransient(sp => new MainWindow(sp.GetRequiredService<IMainWindowViewModel>()));
             serviceCollection.AddScoped(sp =>
                 new EndpointEditorWindow(sp.GetRequiredService<IEndpointEditorViewModel>()));
+            serviceCollection.AddScoped(sp =>
+                new SettingsWindow(sp.GetRequiredService<ISettingsWindowViewModel>()));
         }
     }
 }
