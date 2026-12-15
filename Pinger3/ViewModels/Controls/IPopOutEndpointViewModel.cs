@@ -11,11 +11,11 @@ public interface IPopoutEndpointViewModel : INotifyPropertyChanged
 
     string Name { get; }
 
-    TimeSpan Ping { get; }
+    TimeSpan? Ping { get; }
 
     string Address { get; }
 
-    TimeSpan TimeSinceLastRequest { get; }
+    TimeSpan? TimeSinceLastRequest { get; }
 
     void UpdateFromModel(EndpointModel model);
     void UpdateTimeSinceLastRequest();

@@ -15,8 +15,8 @@ public class PingingTargetViewModelDesign : IPingingTargetViewModel, IPopoutEndp
 
     public string Name => "Mockup Server";
 
-    public TimeSpan Ping { get; } = TimeSpan.FromMilliseconds(Random.Shared.Next(1, 120));
-    public TimeSpan TimeSinceLastRequest { get; } = TimeSpan.FromMilliseconds(Random.Shared.Next(1, 100));
+    public TimeSpan? Ping { get; } = TimeSpan.FromMilliseconds(Random.Shared.Next(1, 120));
+    public TimeSpan? TimeSinceLastRequest { get; } = TimeSpan.FromMilliseconds(Random.Shared.Next(1, 100));
 
     public bool IsActive
     {

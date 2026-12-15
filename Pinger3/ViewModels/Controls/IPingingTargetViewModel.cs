@@ -10,8 +10,8 @@ public interface IPingingTargetViewModel : INotifyPropertyChanged
     string Id { get; }
     string Address { get; }
     string Name { get; }
-    TimeSpan Ping { get; }
-    TimeSpan TimeSinceLastRequest { get; }
+    TimeSpan? Ping { get; }
+    TimeSpan? TimeSinceLastRequest { get; }
     TimeSpan DelayBetweenRequests { get; }
     bool IsActive { get; set; }
     bool IsPopout { get; set; }

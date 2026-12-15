@@ -33,9 +33,9 @@ public partial class PingingTargetViewModel : ObservableObject, IPingingTargetVi
 
     [ObservableProperty] public partial string Name { get; private set; }
 
-    [ObservableProperty] public partial TimeSpan Ping { get; private set; } = TimeSpan.FromSeconds(-1);
+    [ObservableProperty] public partial TimeSpan? Ping { get; private set; }
 
-    [ObservableProperty] public partial TimeSpan TimeSinceLastRequest { get; private set; } = TimeSpan.FromSeconds(-1);
+    [ObservableProperty] public partial TimeSpan? TimeSinceLastRequest { get; private set; }
 
     public void UpdateFromModel(EndpointModel endpointModel)
     {
