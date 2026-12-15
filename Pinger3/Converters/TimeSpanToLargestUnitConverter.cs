@@ -5,28 +5,36 @@ using Avalonia.Data.Converters;
 
 namespace Pinger3.Converters;
 
-internal class TimeSpanToLargestUnitConverter : IValueConverter
+internal sealed class TimeSpanToLargestUnitConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is not TimeSpan span)
-            return BindingNotification.UnsetValue;
-        var output = "";
-        if (span.Days > 0)
-            output += $"{span.Days}d ";
-        if (span.Hours > 0)
-            output += $"{span.Hours}h ";
-        if (span.Minutes > 0)
-            output += $"{span.Minutes}m ";
-        if (span.Seconds > 0)
-            output += $"{span.Seconds}s ";
-        if (span.Milliseconds > 0)
-            output += $"{span.Milliseconds}ms ";
-        return string.IsNullOrWhiteSpace(output) ? "0ms" : output.TrimEnd();
+        return value is TimeSpan span ? Format(span) : BindingNotification.UnsetValue;
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         throw new NotImplementedException();
+    }
+
+    internal static string Format(TimeSpan span)
+    {
+        var prefix = span < TimeSpan.Zero ? "-" : string.Empty;
+        var days = Math.Abs(span.Days);
+        var hours = Math.Abs(span.Hours);
+        var minutes = Math.Abs(span.Minutes);
+        var seconds = Math.Abs(span.Seconds);
+        var milliseconds = Math.Abs(span.Milliseconds);
+
+        var ms = milliseconds == 0 ? "0" : milliseconds.ToString("D3", CultureInfo.InvariantCulture);
+
+        if (days > 0)
+            return string.Create(CultureInfo.InvariantCulture, $"{prefix}{days} {hours:D2}:{minutes:D2}:{seconds:D2}.{ms}");
+        if (hours > 0)
+            return string.Create(CultureInfo.InvariantCulture, $"{prefix}{hours}:{minutes:D2}:{seconds:D2}.{ms}");
+        if (minutes > 0)
+            return string.Create(CultureInfo.InvariantCulture, $"{prefix}{minutes}:{seconds:D2}.{ms}");
+
+        return string.Create(CultureInfo.InvariantCulture, $"{prefix}{seconds}.{ms}");
     }
 }
