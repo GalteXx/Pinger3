@@ -5,7 +5,7 @@
     <Styles.Resources>
         <ResourceDictionary>
             <converters:TimespanToStringConverter x:Key="TimespanToStringConverter" />
-            <converters:TimespanToColorConverter x:Key="TimespanToColorConverter" />
+            <converters:TimespanToBrushConverter x:Key="TimespanToColorConverter" />
         </ResourceDictionary>
     </Styles.Resources>
 

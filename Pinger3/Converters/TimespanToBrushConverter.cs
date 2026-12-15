@@ -1,33 +1,33 @@
 ﻿using System;
 using System.Globalization;
+using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
 namespace Pinger3.Converters;
 
-internal class TimespanToColorConverter : IValueConverter
+internal class TimespanToBrushConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        if (targetType != typeof(IBrush))
+            return BindingNotification.UnsetValue;
+
+        if(value is null)
+            return new SolidColorBrush(Colors.Gray);
+
         if (value is not TimeSpan timeSpan)
-            throw new ArgumentException("Invalid value or parameter type");
+            return BindingNotification.UnsetValue;
+
 
         if (timeSpan < TimeSpan.Zero)
-            return targetType == typeof(Color)
-                ? Colors.Gray
-                : new SolidColorBrush(Colors.Gray);
+            return new SolidColorBrush(Colors.Gray);
 
         // TODO: Add setting for color timings
 
         var color = TimeSpanToColor(timeSpan);
 
-        if (targetType == typeof(Color))
-            return color;
-
-        if (targetType == typeof(IBrush))
-            return new SolidColorBrush(color);
-
-        throw new ArgumentException("Invalid target type");
+        return new SolidColorBrush(color);
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

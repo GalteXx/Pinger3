@@ -13,7 +13,7 @@
         Title="Pinger3">
     <Window.Resources>
         <converters:TimespanToStringConverter x:Key="TimeSpanToStringConverter" />
-        <converters:TimespanToColorConverter x:Key="TimeSpanToColorConverter" />
+        <converters:TimespanToBrushConverter x:Key="TimeSpanToColorConverter" />
         <converters:TimeSpanToLargestUnitConverter x:Key="TimeSpanToLargestUnitConverter" />
     </Window.Resources>
     <Design.DataContext>
