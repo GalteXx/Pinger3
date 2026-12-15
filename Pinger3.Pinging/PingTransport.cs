@@ -27,8 +27,12 @@ internal sealed class PingTransport : IPingTransport
             // TODO: report exceptions back to UI
         }
 
-        return reply?.Status != IPStatus.Success
-            ? TimeSpan.FromSeconds(-1)
-            : TimeSpan.FromMilliseconds(reply.RoundtripTime);
+        return reply?.Status switch
+        {
+            IPStatus.Success => TimeSpan.FromMicroseconds(reply.RoundtripTime),
+            IPStatus.TimedOut => TimeSpan.MaxValue,
+            IPStatus.TimeExceeded => TimeSpan.MaxValue,
+            _ => TimeSpan.FromSeconds(-1)
+        };
     }
 }
