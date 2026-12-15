@@ -1,0 +1,97 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:Pinger3.ViewModels.PageViewModels"
+        xmlns:settingsVm="using:Pinger3.ViewModels.Controls.Settings"
+        xmlns:designSettings="using:Pinger3.ViewModels.Design.Settings"
+        xmlns:settings="using:Pinger3.TemplateControls.Settings"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="480"
+        Width="600" Height="480"
+        MinWidth="460" MinHeight="320"
+        x:Class="Pinger3.Views.SettingsWindow"
+        x:DataType="vm:ISettingsWindowViewModel"
+        Icon="/Assets/icon.png"
+        Title="Settings">
+    <Design.DataContext>
+        <designSettings:SettingsWindowViewModelDesign />
+    </Design.DataContext>
+
+    <Window.DataTemplates>
+        <DataTemplate DataType="settingsVm:BoolSettingViewModel">
+            <settings:BoolSettingControl DisplayName="{Binding DisplayName}"
+                                         Description="{Binding Description}"
+                                         ErrorMessage="{Binding ErrorMessage}"
+                                         Value="{Binding Value}" />
+        </DataTemplate>
+        <DataTemplate DataType="settingsVm:ChoiceSettingViewModel">
+            <settings:ChoiceSettingControl DisplayName="{Binding DisplayName}"
+                                           Description="{Binding Description}"
+                                           ErrorMessage="{Binding ErrorMessage}"
+                                           Options="{Binding Options}"
+                                           Value="{Binding Value}" />
+        </DataTemplate>
+        <DataTemplate DataType="settingsVm:TimeSpanSettingViewModel">
+            <settings:TimeSpanSettingControl DisplayName="{Binding DisplayName}"
+                                             Description="{Binding Description}"
+                                             ErrorMessage="{Binding ErrorMessage}"
+                                             Min="{Binding Min}"
+                                             Max="{Binding Max}"
+                                             Value="{Binding Value}" />
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" Padding="16">
+            <ItemsControl ItemsSource="{Binding Categories}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="16" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="settingsVm:SettingsCategoryViewModel">
+                        <settings:SettingsCategoryControl DisplayName="{Binding DisplayName}"
+                                                          Description="{Binding Description}"
+                                                          ItemsSource="{Binding Settings}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource SurfaceElevatedBrush}"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,12">
+            <Border.Styles>
+                <Style Selector="Button">
+                    <Setter Property="CornerRadius" Value="0" />
+                    <Setter Property="MinWidth" Value="88" />
+                    <Setter Property="HorizontalContentAlignment" Value="Center" />
+                </Style>
+            </Border.Styles>
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding SaveErrorMessage}"
+                           IsVisible="{Binding SaveErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center"
+                           Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Spacing="8">
+                    <Button Content="Discard"
+                            BorderBrush="{DynamicResource DangerBrush}"
+                            Command="{Binding DiscardCommand}" />
+                    <Button Content="Apply"
+                            Command="{Binding SaveCommand}"
+                            BorderBrush="{DynamicResource AccentBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
