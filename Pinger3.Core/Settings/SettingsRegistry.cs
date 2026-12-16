@@ -28,11 +28,26 @@ public sealed class SettingsRegistry
     public IReadOnlyList<SettingsCategory> Categories { get; } =
     [
         new(
+            "General",
+            "General application behaviour",
+            [
+                General.StayInBackground
+            ]
+        ),
+        new(
+            "PingWindow",
+            "Behaviour of the main ping window",
+            [
+                PingWindow.RefreshDelay
+            ]
+        ),
+        new(
             "Popout",
             "Behaviour and appearance of a popout widget",
             [
                 Popout.ShowOnStartup,
-                Popout.EndpointStyle
+                Popout.EndpointStyle,
+                Popout.RefreshDelay
             ]
         )
     ];
@@ -43,6 +58,26 @@ public sealed class SettingsRegistry
     public bool TryGetDefinition(string key, [MaybeNullWhen(false)] out SettingDefinition definition)
     {
         return _definitionsByKey.TryGetValue(key, out definition);
+    }
+
+    public static class General
+    {
+        public static readonly BoolSetting StayInBackground = new(
+            "general.stayInBackground",
+            "Stay in background",
+            "Keep the application running after all windows are closed (you can always stop it via the tray icon)",
+            true);
+    }
+
+    public static class PingWindow
+    {
+        public static readonly TimeSpanSetting RefreshDelay = new(
+            "pingWindow.refreshDelay",
+            "Refresh delay",
+            "Time between awaiting timer updates",
+            TimeSpan.FromMilliseconds(50),
+            TimeSpan.FromMilliseconds(30),
+            TimeSpan.FromMilliseconds(300));
     }
 
     public static class Popout
@@ -59,5 +94,13 @@ public sealed class SettingsRegistry
             "Visual style of endpoints displayed in the popout widget",
             "Default",
             ["Default", "CompactPing", "CompactResponseTime", "ResponseTimeOnly"]);
+
+        public static readonly TimeSpanSetting RefreshDelay = new(
+            "popout.refreshDelay",
+            "Refresh delay",
+            "Time between awaiting timer updates",
+            TimeSpan.FromMilliseconds(100),
+            TimeSpan.FromMilliseconds(30),
+            TimeSpan.FromMilliseconds(300));
     }
 }

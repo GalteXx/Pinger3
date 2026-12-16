@@ -20,6 +20,7 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
 {
     private readonly PopoutEndpointViewModelFactory _factory;
     private readonly IDisposable _subscriptions;
+    private readonly DispatcherTimer _timeUpdater;
 
     public PopoutWindowViewModel(IPopoutManager popoutManager, PopoutEndpointViewModelFactory factory,
         ISettingsRepository settingsRepository, IEventNotifier<SettingEntry> settingEvents,
@@ -29,21 +30,24 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
         _factory = factory;
         EndpointStyle = settingsRepository.Get(SettingsRegistry.Popout.EndpointStyle);
         foreach (var model in popoutManager.GetEndpointModels()) PingViewModels.Add(factory.Create(model));
-        var timeUpdater = new DispatcherTimer(DispatcherPriority.Normal)
+        _timeUpdater = new DispatcherTimer(DispatcherPriority.Normal)
         {
-            Interval = TimeSpan.FromMilliseconds(100)
+            Interval = settingsRepository.Get(SettingsRegistry.Popout.RefreshDelay)
         };
-        timeUpdater.Tick += (s, e) =>
+        _timeUpdater.Tick += (_, _) =>
         {
             foreach (var viewModel in PingViewModels)
                 viewModel.UpdateTimeSinceLastRequest();
         };
-        timeUpdater.Start();
+        _timeUpdater.Start();
 
         _subscriptions = Disposable.Combine(
             settingEvents.Observe(SettingsRegistry.Popout.EndpointStyle)
                 .ObserveOnUIThreadDispatcher()
                 .Subscribe(style => EndpointStyle = style),
+            settingEvents.Observe(SettingsRegistry.Popout.RefreshDelay)
+                .ObserveOnUIThreadDispatcher()
+                .Subscribe(delay => _timeUpdater.Interval = delay),
             endpointEvents.Events
                 .ObserveOnUIThreadDispatcher()
                 .Subscribe(OnEndpointEvent),
@@ -57,12 +61,11 @@ public sealed partial class PopoutWindowViewModel : ObservableObject, IPopoutWin
 
     public void Dispose()
     {
+        _timeUpdater.Stop();
         _subscriptions.Dispose();
     }
 
     [ObservableProperty] public partial string EndpointStyle { get; set; }
-
-    [ObservableProperty] public partial bool ClickThrough { get; set; }
 
     [ObservableProperty] public partial double Opacity { get; set; } = 1;
 

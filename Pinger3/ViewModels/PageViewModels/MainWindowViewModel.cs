@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Pinger3.Core.Events;
 using Pinger3.Core.Models;
 using Pinger3.Core.Models.Events;
+using Pinger3.Core.Settings;
 using Pinger3.Core.Storage;
 using Pinger3.Pinging;
 using Pinger3.Pinging.Events;
@@ -27,12 +28,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
     private readonly IPopoutManager _popoutManager;
     private readonly IDisposable _subscriptions;
 
-    private readonly TimeSpan _timerIntervalMs = TimeSpan.FromMilliseconds(10);
     private readonly DispatcherTimer _timespanUpdateTimer;
     private readonly IWindowService _windowService;
 
     public MainWindowViewModel(IEndpointRepository endpointRepository, IPingTargetViewModelFactory factory,
-        IPingManager pingManager, IPopoutManager popoutManager, IEventNotifier<EndpointEvent> endpointEvents,
+        IPingManager pingManager, IPopoutManager popoutManager, ISettingsRepository settingsRepository,
+        IEventNotifier<SettingEntry> settingEvents, IEventNotifier<EndpointEvent> endpointEvents,
         IEventNotifier<PingEvent> pingEvents, IWindowService windowService)
     {
         _endpointRepository = endpointRepository;
@@ -42,7 +43,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
         _windowService = windowService;
         _timespanUpdateTimer = new DispatcherTimer(DispatcherPriority.Normal)
         {
-            Interval = _timerIntervalMs,
+            Interval = settingsRepository.Get(SettingsRegistry.PingWindow.RefreshDelay),
             IsEnabled = true
         };
         _timespanUpdateTimer.Tick += UpdateEndpointViewModelTimeSpans;
@@ -51,6 +52,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IMainWindowView
         foreach (var endpoint in _endpointRepository.GetEndpoints()) Endpoints.Add(factory.Create(endpoint));
 
         _subscriptions = Disposable.Combine(
+            settingEvents.Observe(SettingsRegistry.PingWindow.RefreshDelay)
+                .ObserveOnUIThreadDispatcher()
+                .Subscribe(delay => _timespanUpdateTimer.Interval = delay),
             endpointEvents.Events
                 .ObserveOnUIThreadDispatcher()
                 .Subscribe(OnEndpointEvent),

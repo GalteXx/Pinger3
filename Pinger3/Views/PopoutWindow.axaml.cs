@@ -17,6 +17,9 @@ public partial class PopoutWindow : Window
         DataContext = vm;
         Closing += (_, e) =>
         {
+            if (e.CloseReason is WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown)
+                return;
+
             e.Cancel = true;
             Hide();
         };

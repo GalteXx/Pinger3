@@ -36,13 +36,16 @@ public sealed class TrayIconService : IDisposable
         var menu = new NativeMenu();
 
         var showItem = new NativeMenuItem("Main Window");
-        showItem.Click += (s, e) => ShowMainWindow();
+        showItem.Click += (_, _) => ShowMainWindow();
 
+        var settingsItem = new NativeMenuItem("Settings");
+        settingsItem.Click += (_, _) => _windowService.ShowWindow<SettingsWindow>();
 
         var exitItem = new NativeMenuItem("Stop");
-        exitItem.Click += (s, e) => ExitApplication();
+        exitItem.Click += (_, _) => ExitApplication();
 
         menu.Items.Add(showItem);
+        menu.Items.Add(settingsItem);
         menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(exitItem);
 
