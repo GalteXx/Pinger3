@@ -256,6 +256,7 @@
 
     <!-- SettingsCategoryControl (Grouped category header + inset 1px row dividers) -->
     <Style Selector="settings|SettingsCategoryControl">
+        <Setter Property="Padding" Value="16,0" />
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
                 <StackPanel />
@@ -283,31 +284,22 @@
                                            Foreground="{DynamicResource ForegroundMutedBrush}" />
                             </StackPanel>
                         </Border>
-                        <ItemsPresenter Name="PART_ItemsPresenter"
-                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            <ItemsPresenter Name="PART_ItemsPresenter" Margin="20, 0"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
                     </StackPanel>
                 </Border>
             </ControlTemplate>
         </Setter>
 
-        <!-- Inset horizontal alignment & 1px dividers for both ItemsSource (ContentPresenter) and direct XAML children -->
+        <!-- Inset vertical padding & 1px dividers for both ItemsSource (ContentPresenter) and direct XAML children -->
         <Style Selector="^ :is(settings|SettingControlBase)">
             <Setter Property="Padding" Value="0,12" />
         </Style>
-        <Style Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > ContentPresenter">
-            <Setter Property="Margin" Value="16,0" />
-        </Style>
-        <Style
-            Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > ContentPresenter:nth-child(n+2)">
+        <Style Selector="^ > ContentPresenter:nth-child(n+2)">
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
             <Setter Property="BorderThickness" Value="0,1,0,0" />
         </Style>
-        <Style
-            Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > :is(settings|SettingControlBase)">
-            <Setter Property="Margin" Value="16,0" />
-        </Style>
-        <Style
-            Selector="^ /template/ ItemsPresenter#PART_ItemsPresenter > StackPanel > :is(settings|SettingControlBase):nth-child(n+2)">
+        <Style Selector="^ > :is(settings|SettingControlBase):nth-child(n+2)">
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
             <Setter Property="BorderThickness" Value="0,1,0,0" />
         </Style>

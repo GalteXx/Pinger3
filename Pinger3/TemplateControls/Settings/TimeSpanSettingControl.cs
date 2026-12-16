@@ -1,7 +1,7 @@
 using System;
-using System.Globalization;
 using Avalonia;
 using Avalonia.Data;
+using Pinger3.Converters;
 
 namespace Pinger3.TemplateControls.Settings;
 
@@ -70,18 +70,12 @@ public sealed class TimeSpanSettingControl : SettingControlBase
     {
         RangeText = (Min, Max) switch
         {
-            ({ } min, { } max) => $"Range: {FormatTimeSpan(min)} – {FormatTimeSpan(max)}",
-            ({ } min, null) => $"Min: {FormatTimeSpan(min)}",
-            (null, { } max) => $"Max: {FormatTimeSpan(max)}",
+            ({ } min, { } max) =>
+                $"Range: {TimeSpanToLargestUnitConverter.Format(min)} – {TimeSpanToLargestUnitConverter.Format(max)}",
+            ({ } min, null) => $"Min: {TimeSpanToLargestUnitConverter.Format(min)}",
+            (null, { } max) => $"Max: {TimeSpanToLargestUnitConverter.Format(max)}",
             _ => null
         };
         HasRangeText = RangeText is not null;
-    }
-
-    private static string FormatTimeSpan(TimeSpan value)
-    {
-        return value.Days > 0
-            ? value.ToString(@"d\.hh\:mm\:ss\.fff", CultureInfo.InvariantCulture)
-            : value.ToString(@"hh\:mm\:ss\.fff", CultureInfo.InvariantCulture);
     }
 }

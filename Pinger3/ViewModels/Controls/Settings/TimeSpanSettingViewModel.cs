@@ -1,6 +1,6 @@
 using System;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Pinger3.Converters;
 using Pinger3.Core.Settings.Definitions;
 
 namespace Pinger3.ViewModels.Controls.Settings;
@@ -49,14 +49,8 @@ public sealed partial class TimeSpanSettingViewModel : SettingItemViewModel<Time
     {
         Error = Definition.IsValid(value)
             ? null
-            : new OutOfRangeError($"Value must be between {FormatTimeSpan(Min)} and {FormatTimeSpan(Max)}.");
+            : new OutOfRangeError(
+                $"Value must be between {TimeSpanToLargestUnitConverter.Format(Min)} and {TimeSpanToLargestUnitConverter.Format(Max)}.");
         NotifyStateChanged();
-    }
-
-    private static string FormatTimeSpan(TimeSpan value)
-    {
-        return value.Days > 0
-            ? value.ToString(@"d\.hh\:mm\:ss\.fff", CultureInfo.InvariantCulture)
-            : value.ToString(@"hh\:mm\:ss\.fff", CultureInfo.InvariantCulture);
     }
 }
