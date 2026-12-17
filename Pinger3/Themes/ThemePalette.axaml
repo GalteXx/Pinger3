@@ -157,6 +157,8 @@
             <!-- Status -->
             <SolidColorBrush x:Key="ErrorBrush" Color="#C62828" />
             <SolidColorBrush x:Key="DangerBrush" Color="#8B0000" />
+            <SolidColorBrush x:Key="WarningBrush" Color="#B26A00" />
+            <SolidColorBrush x:Key="WarningSubtleBrush" Color="#24B26A00" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -188,6 +190,8 @@
             <!-- Status -->
             <SolidColorBrush x:Key="ErrorBrush" Color="#E06C75" />
             <SolidColorBrush x:Key="DangerBrush" Color="#A82E38" />
+            <SolidColorBrush x:Key="WarningBrush" Color="#E5B53B" />
+            <SolidColorBrush x:Key="WarningSubtleBrush" Color="#29E5B53B" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

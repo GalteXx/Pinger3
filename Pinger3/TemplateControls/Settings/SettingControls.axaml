@@ -125,7 +125,7 @@
     <Style Selector="settings|ChoiceSettingControl:error /template/ ComboBox">
         <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
     </Style>
-    <Style Selector="settings|TimeSpanSettingControl:error /template/ ctrls|TimeSpanPicker NumericUpDown">
+    <Style Selector="settings|TimeSpanSettingControl:error /template/ ctrls|TimeSpanPicker">
         <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
     </Style>
     <Style Selector="settings|BoolSettingControl:error /template/ CheckBox /template/ Border#NormalRectangle">
@@ -237,6 +237,9 @@
                             </StackPanel>
                             <ctrls:TimeSpanPicker Grid.Column="1"
                                                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                                                  Minimum="{TemplateBinding Min}"
+                                                  Maximum="{TemplateBinding Max}"
+                                                  Format="{TemplateBinding Format}"
                                                   VerticalAlignment="Center" />
                         </Grid>
                         <TextBlock Classes="setting-error"
@@ -247,7 +250,7 @@
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^ /template/ ctrls|TimeSpanPicker NumericUpDown">
+        <Style Selector="^ /template/ ctrls|TimeSpanPicker">
             <Setter Property="CornerRadius" Value="0" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="MinHeight" Value="28" />

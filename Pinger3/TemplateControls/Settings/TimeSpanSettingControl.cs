@@ -18,6 +18,9 @@ public sealed class TimeSpanSettingControl : SettingControlBase
     public static readonly StyledProperty<TimeSpan?> MaxProperty =
         AvaloniaProperty.Register<TimeSpanSettingControl, TimeSpan?>(nameof(Max));
 
+    public static readonly StyledProperty<TimeSpanFormat?> FormatProperty =
+        AvaloniaProperty.Register<TimeSpanSettingControl, TimeSpanFormat?>(nameof(Format));
+
     public static readonly DirectProperty<TimeSpanSettingControl, string?> RangeTextProperty =
         AvaloniaProperty.RegisterDirect<TimeSpanSettingControl, string?>(
             nameof(RangeText),
@@ -44,6 +47,12 @@ public sealed class TimeSpanSettingControl : SettingControlBase
     {
         get => GetValue(MaxProperty);
         set => SetValue(MaxProperty, value);
+    }
+
+    public TimeSpanFormat? Format
+    {
+        get => GetValue(FormatProperty);
+        set => SetValue(FormatProperty, value);
     }
 
     public string? RangeText
