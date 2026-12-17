@@ -1,0 +1,109 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:Pinger3.ViewModels.PageViewModels"
+        xmlns:ctrlVm="using:Pinger3.ViewModels.Controls"
+        xmlns:vmd="using:Pinger3.ViewModels.Design"
+        mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="220"
+        Width="420"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        x:Class="Pinger3.Views.LoadingWindow"
+        x:DataType="vm:ILoadingWindowViewModel"
+        Icon="/Assets/icon.png"
+        Title="Pinger3">
+    <Design.DataContext>
+        <vmd:LoadingWindowViewModelDesign />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,Auto">
+        <StackPanel Grid.Row="0" Margin="20,18" Spacing="14">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Image Source="/Assets/icon.png" Width="24" Height="24" VerticalAlignment="Center" />
+                <TextBlock Text="Pinger3"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                    BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    BorderThickness="1"
+                    Padding="5,10">
+                <ItemsControl ItemsSource="{Binding Steps}">
+                    <ItemsControl.Styles>
+                        <Style Selector="TextBlock.step-label">
+                            <Setter Property="Foreground" Value="{DynamicResource ForegroundMutedBrush}" />
+                        </Style>
+                        <Style Selector="TextBlock.step-label.active">
+                            <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="6" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="ctrlVm:LoadingStepViewModel">
+                            <Grid ColumnDefinitions="18,*">
+                                <TextBlock Grid.Column="0"
+                                           Text="&gt;"
+                                           IsVisible="{Binding IsActive}"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Name}"
+                                           Classes="step-label"
+                                           Classes.active="{Binding IsActive}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <StackPanel Spacing="6" IsVisible="{Binding HasError}">
+                <TextBlock Text="Failed to start Pinger3"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           FontWeight="SemiBold" />
+                <TextBox Text="{Binding ErrorDetails}"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MaxHeight="180"
+                         FontSize="12" />
+            </StackPanel>
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource SurfaceElevatedBrush}"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="20,12">
+            <Border.Styles>
+                <Style Selector="Button">
+                    <Setter Property="CornerRadius" Value="0" />
+                    <Setter Property="MinWidth" Value="88" />
+                    <Setter Property="HorizontalContentAlignment" Value="Center" />
+                </Style>
+            </Border.Styles>
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="8">
+                <Button Content="Open GitHub Issues"
+                        IsVisible="{Binding HasError}"
+                        BorderBrush="{DynamicResource AccentBrush}"
+                        Command="{Binding OpenGitHubIssuesCommand}" />
+                <Button Content="{Binding ActionButtonText}"
+                        Command="{Binding CancelCommand}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
