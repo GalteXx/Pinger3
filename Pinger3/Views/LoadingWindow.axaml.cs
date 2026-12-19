@@ -1,13 +1,14 @@
 using System;
 using System.Diagnostics;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Pinger3.ViewModels.PageViewModels;
 
 namespace Pinger3.Views;
 
 public partial class LoadingWindow : Window
 {
-    private const string GitHubIssuesUrl = "https://github.com/GalteXx/Pinger3/issues";
+    private const string? GitHubIssuesUrl = "https://github.com/GalteXx/Pinger3/issues";
 
     public LoadingWindow()
     {
@@ -18,18 +19,19 @@ public partial class LoadingWindow : Window
     {
         InitializeComponent();
         DataContext = viewModel;
+
         viewModel.CloseRequested += (_, _) => Close();
-        viewModel.OpenGitHubIssuesRequested += OnOpenGitHubIssuesRequested;
     }
 
-    private async void OnOpenGitHubIssuesRequested(object? sender, EventArgs e)
+    // Yuck
+    private void OnOpenGitHubIssuesRequested(object? sender, RoutedEventArgs e)
     {
         if (!Uri.TryCreate(GitHubIssuesUrl, UriKind.Absolute, out var uri))
             return;
 
         try
         {
-            await Launcher.LaunchUriAsync(uri);
+            Launcher.LaunchUriAsync(uri).Wait();
         }
         catch (Exception ex)
         {

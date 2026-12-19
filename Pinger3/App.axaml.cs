@@ -13,9 +13,8 @@ using Pinger3.Core.Settings;
 using Pinger3.Core.Storage;
 using Pinger3.Pinging;
 using Pinger3.Services;
-using Pinger3.Storage.Cache;
-using Pinger3.Storage.Migration;
 using Pinger3.Views;
+using R3;
 
 namespace Pinger3;
 
@@ -45,31 +44,59 @@ public class App : Application
                 shutdownCts.Dispose();
             };
 
-            var startTask = StartAsync(services, shutdownCts.Token);
-            startTask.ContinueWith(t =>
-            {
-                if (t.IsCanceled)
-                    desktop.Shutdown();
-                else if (t.IsFaulted)
-                    throw new Exception($"Unhandled exception in StartAsync: {t.Exception?.Flatten()}");
-            }, TaskScheduler.Default);
+            _ = StartApplicationAsync(desktop, services, shutdownCts.Token);
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
-    private static async Task StartAsync(ServiceProvider services, CancellationToken ct)
+    private static async Task StartApplicationAsync(IClassicDesktopStyleApplicationLifetime desktop,
+        ServiceProvider services, CancellationToken ct)
     {
-        var migrator = services.GetRequiredService<IStorageMigrator>();
-        await migrator.MigrateAsync(ct);
+        try
+        {
+            using var loadingScope = services.CreateScope();
+            var loader = loadingScope.ServiceProvider.GetRequiredService<IAppLoader>();
+            var loadingWindow = loadingScope.ServiceProvider.GetRequiredService<LoadingWindow>();
 
-        // TODO: Loading screen with closing option
+            var windowClosed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            loadingWindow.Closed += (_, _) => windowClosed.TrySetResult();
 
-        var cacheLoader = services.GetRequiredService<ICacheLoader>();
-        await cacheLoader.LoadApplicationCacheAsync(ct);
-        var scheduleLoader = services.GetRequiredService<IScheduleLoader>();
-        await scheduleLoader.LoadScheduleAsync(ct);
+            var resultTask = loader.Progress
+                .ObserveOnUIThreadDispatcher()
+                .LastAsync(CancellationToken.None);
 
+            loadingWindow.Show();
+            await loader.LoadAsync(ct);
+
+            var result = await resultTask;
+            switch (result.Status)
+            {
+                case LoadStatus.Success:
+                    LaunchMainApplication(services, ct);
+                    await windowClosed.Task.WaitAsync(ct);
+                    break;
+                case LoadStatus.Cancelled:
+                case LoadStatus.Faulted:
+                    await windowClosed.Task.WaitAsync(ct);
+                    desktop.Shutdown();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Unhandled exception during startup: {ex}");
+            desktop.Shutdown();
+        }
+    }
+
+    private static void LaunchMainApplication(ServiceProvider services, CancellationToken ct)
+    {
         var windowService = services.GetRequiredService<IWindowService>();
         windowService.ShowWindow<MainWindow>();
 
@@ -81,11 +108,11 @@ public class App : Application
 
         var schedulerTask = services.GetRequiredService<IPingScheduler>().RunAsync(ct);
         _ = schedulerTask.ContinueWith(
-            t => { Debug.WriteLine($"Unhandled exception in PingScheduler: {t.Exception?.Flatten()}"); },
+            static t => Debug.WriteLine($"Unhandled exception in PingScheduler: {t.Exception?.Flatten()}"),
             TaskContinuationOptions.OnlyOnFaulted);
     }
 
-    private void DisableAvaloniaDataAnnotationValidation()
+    private static void DisableAvaloniaDataAnnotationValidation()
     {
         // Get an array of plugins to remove
         var dataValidationPluginsToRemove =

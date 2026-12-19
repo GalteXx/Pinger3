@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
 
             serviceCollection.AddSingleton<IWindowService, WindowService>();
             serviceCollection.AddSingleton<TrayIconService>();
+            serviceCollection.AddScoped<IAppLoader, AppLoader>();
 
             serviceCollection.AddPopoutServices();
             serviceCollection.AddViewModels();
@@ -44,6 +45,7 @@ public static class ServiceCollectionExtensions
             serviceCollection.AddTransient<IMainWindowViewModel, MainWindowViewModel>();
             serviceCollection.AddScoped<IEndpointEditorViewModel, EndpointEditorViewModel>();
             serviceCollection.AddScoped<ISettingsWindowViewModel, SettingsWindowViewModel>();
+            serviceCollection.AddScoped<ILoadingWindowViewModel, LoadingWindowViewModel>();
         }
 
         private void AddWindows()
@@ -54,6 +56,8 @@ public static class ServiceCollectionExtensions
                 new EndpointEditorWindow(sp.GetRequiredService<IEndpointEditorViewModel>()));
             serviceCollection.AddScoped(sp =>
                 new SettingsWindow(sp.GetRequiredService<ISettingsWindowViewModel>()));
+            serviceCollection.AddScoped(sp =>
+                new LoadingWindow(sp.GetRequiredService<ILoadingWindowViewModel>()));
         }
     }
 }

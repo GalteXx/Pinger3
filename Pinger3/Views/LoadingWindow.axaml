@@ -3,7 +3,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Pinger3.ViewModels.PageViewModels"
-        xmlns:ctrlVm="using:Pinger3.ViewModels.Controls"
         xmlns:vmd="using:Pinger3.ViewModels.Design"
         mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="220"
         Width="420"
@@ -32,41 +31,36 @@
             <Border Background="{DynamicResource SurfaceElevatedBrush}"
                     BorderBrush="{DynamicResource BorderDefaultBrush}"
                     BorderThickness="1"
-                    Padding="5,10">
-                <ItemsControl ItemsSource="{Binding Steps}">
-                    <ItemsControl.Styles>
-                        <Style Selector="TextBlock.step-label">
-                            <Setter Property="Foreground" Value="{DynamicResource ForegroundMutedBrush}" />
-                        </Style>
-                        <Style Selector="TextBlock.step-label.active">
-                            <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
-                            <Setter Property="FontWeight" Value="SemiBold" />
-                        </Style>
-                    </ItemsControl.Styles>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Spacing="6" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="ctrlVm:LoadingStepViewModel">
-                            <Grid ColumnDefinitions="18,*">
-                                <TextBlock Grid.Column="0"
-                                           Text="&gt;"
-                                           IsVisible="{Binding IsActive}"
-                                           Foreground="{DynamicResource AccentBrush}"
-                                           FontWeight="Bold"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{Binding Name}"
-                                           Classes="step-label"
-                                           Classes.active="{Binding IsActive}"
-                                           VerticalAlignment="Center" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                    Padding="12,10">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding CompletedSteps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Grid ColumnDefinitions="18,*" Margin="0,0,0,6">
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding}"
+                                               Foreground="{DynamicResource ForegroundMutedBrush}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid ColumnDefinitions="18,*"
+                          IsVisible="{Binding CurrentStep, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Grid.Column="0"
+                                   Text="&gt;"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding CurrentStep}"
+                                   Foreground="{DynamicResource ForegroundPrimaryBrush}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
             </Border>
 
             <StackPanel Spacing="6" IsVisible="{Binding HasError}">
@@ -100,7 +94,7 @@
                 <Button Content="Open GitHub Issues"
                         IsVisible="{Binding HasError}"
                         BorderBrush="{DynamicResource AccentBrush}"
-                        Command="{Binding OpenGitHubIssuesCommand}" />
+                        Click="OnOpenGitHubIssuesRequested"/>
                 <Button Content="{Binding ActionButtonText}"
                         Command="{Binding CancelCommand}" />
             </StackPanel>
