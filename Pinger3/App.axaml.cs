@@ -97,6 +97,8 @@ public class App : Application
 
     private static void LaunchMainApplication(ServiceProvider services, CancellationToken ct)
     {
+        services.GetRequiredService<ThemeSwitcher>().ApplyCurrentTheme();
+
         var windowService = services.GetRequiredService<IWindowService>();
         windowService.ShowWindow<MainWindow>();
 

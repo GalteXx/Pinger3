@@ -31,7 +31,8 @@ public sealed class SettingsRegistry
             "General",
             "General application behaviour",
             [
-                General.StayInBackground
+                General.StayInBackground,
+                General.Theme
             ]
         ),
         new(
@@ -67,6 +68,13 @@ public sealed class SettingsRegistry
             "Stay in background",
             "Keep the application running after all windows are closed (you can always stop it via the tray icon)",
             true);
+
+        public static readonly ChoiceSetting Theme = new(
+            "general.theme",
+            "Theme",
+            "Application color theme",
+            "Dark",
+            ["Dark", "Light"]);
     }
 
     public static class PingWindow

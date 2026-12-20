@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
 
             serviceCollection.AddSingleton<IWindowService, WindowService>();
             serviceCollection.AddSingleton<TrayIconService>();
+            serviceCollection.AddSingleton<ThemeSwitcher>();
             serviceCollection.AddScoped<IAppLoader, AppLoader>();
 
             serviceCollection.AddPopoutServices();
