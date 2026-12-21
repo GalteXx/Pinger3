@@ -40,9 +40,10 @@ public sealed class ThemeSwitcher : IDisposable
 
         application.RequestedThemeVariant = theme switch
         {
+            "System" => ThemeVariant.Default,
             "Light" => ThemeVariant.Light,
             "Dark" => ThemeVariant.Dark,
-            _ => ThemeVariant.Dark
+            _ => ThemeVariant.Default
         };
     }
 }

@@ -73,8 +73,8 @@ public sealed class SettingsRegistry
             "general.theme",
             "Theme",
             "Application color theme",
-            "Dark",
-            ["Dark", "Light"]);
+            "System",
+            ["System", "Dark", "Light"]);
     }
 
     public static class PingWindow
