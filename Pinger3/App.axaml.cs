@@ -8,13 +8,13 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Pinger3.Core.Settings;
 using Pinger3.Core.Storage;
 using Pinger3.Pinging;
 using Pinger3.Services;
 using Pinger3.Views;
-using R3;
 
 namespace Pinger3;
 
@@ -44,7 +44,9 @@ public class App : Application
                 shutdownCts.Dispose();
             };
 
-            _ = StartApplicationAsync(desktop, services, shutdownCts.Token);
+            Dispatcher.UIThread.Post(
+                () => _ = StartApplicationAsync(desktop, services, shutdownCts.Token),
+                DispatcherPriority.Background);
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -60,29 +62,39 @@ public class App : Application
             var loadingWindow = loadingScope.ServiceProvider.GetRequiredService<LoadingWindow>();
 
             var windowClosed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            loadingWindow.Closed += (_, _) => windowClosed.TrySetResult();
-
-            var resultTask = loader.Progress
-                .ObserveOnUIThreadDispatcher()
-                .LastAsync(CancellationToken.None);
-
-            loadingWindow.Show();
-            await loader.LoadAsync(ct);
-
-            var result = await resultTask;
-            switch (result.Status)
+            void OnLoadingWindowClosed(object? sender, EventArgs e)
             {
-                case LoadStatus.Success:
-                    LaunchMainApplication(services, ct);
-                    await windowClosed.Task.WaitAsync(ct);
-                    break;
-                case LoadStatus.Cancelled:
-                case LoadStatus.Faulted:
-                    await windowClosed.Task.WaitAsync(ct);
-                    desktop.Shutdown();
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
+                loader.Cancel();
+                windowClosed.TrySetResult();
+            }
+
+            loadingWindow.Closed += OnLoadingWindowClosed;
+            try
+            {
+                loadingWindow.Show();
+                var status = await Task.Run(() => loader.LoadAsync(ct), ct);
+
+                switch (status)
+                {
+                    case LoadStatus.Success:
+                        LaunchMainApplication(services, ct);
+                        loadingWindow.Close();
+                        break;
+                    case LoadStatus.Cancelled:
+                        loadingWindow.Close();
+                        desktop.Shutdown();
+                        break;
+                    case LoadStatus.Faulted:
+                        await windowClosed.Task.WaitAsync(ct);
+                        desktop.Shutdown();
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(status), status, null);
+                }
+            }
+            finally
+            {
+                loadingWindow.Closed -= OnLoadingWindowClosed;
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)

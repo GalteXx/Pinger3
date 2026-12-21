@@ -1,4 +1,3 @@
-using System;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -12,6 +11,4 @@ public interface ILoadingWindowViewModel
     bool HasError { get; }
     string ActionButtonText { get; }
     IRelayCommand CancelCommand { get; }
-
-    event EventHandler? CloseRequested;
 }

@@ -19,8 +19,6 @@ public partial class LoadingWindow : Window
     {
         InitializeComponent();
         DataContext = viewModel;
-
-        viewModel.CloseRequested += (_, _) => Close();
     }
 
     // Yuck

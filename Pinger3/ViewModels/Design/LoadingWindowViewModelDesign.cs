@@ -32,12 +32,6 @@ internal sealed class LoadingWindowViewModelDesign : ObservableObject, ILoadingW
 
     public IRelayCommand OpenGitHubIssuesCommand { get; } = new RelayCommand(() => { });
 
-    public event EventHandler? CloseRequested
-    {
-        add { }
-        remove { }
-    }
-
     public event EventHandler? OpenGitHubIssuesRequested
     {
         add { }

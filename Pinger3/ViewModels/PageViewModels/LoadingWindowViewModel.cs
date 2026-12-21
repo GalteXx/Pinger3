@@ -40,8 +40,6 @@ public sealed partial class LoadingWindowViewModel : ObservableObject, ILoadingW
 
     public string ActionButtonText => HasError ? "Close" : "Cancel";
 
-    public event EventHandler? CloseRequested;
-
 
     private void OnProgress(LoadProgress progress)
     {
@@ -54,7 +52,6 @@ public sealed partial class LoadingWindowViewModel : ObservableObject, ILoadingW
                 break;
             case LoadStatus.Success:
             case LoadStatus.Cancelled:
-                CloseRequested?.Invoke(this, EventArgs.Empty);
                 break;
             case LoadStatus.Faulted:
                 ErrorDetails = progress.Message;
@@ -67,9 +64,6 @@ public sealed partial class LoadingWindowViewModel : ObservableObject, ILoadingW
     [RelayCommand]
     private void Cancel()
     {
-        if (HasError)
-            CloseRequested?.Invoke(this, EventArgs.Empty);
-        else
-            _appLoader.Cancel();
+        _appLoader.Cancel();
     }
 }

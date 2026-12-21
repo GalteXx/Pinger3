@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using Pinger3.Pinging;
@@ -18,40 +19,46 @@ internal sealed class AppLoader(
 
     public Observable<LoadProgress> Progress => _progress;
 
-    public async Task LoadAsync(CancellationToken ct = default)
+    public async Task<LoadStatus> LoadAsync(CancellationToken ct = default)
     {
+        var stopwatch = Stopwatch.StartNew();
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, _cancelCts.Token);
         var token = linkedCts.Token;
 
         try
         {
-            await Task.Run(async () =>
-            {
-                token.ThrowIfCancellationRequested();
-                _progress.OnNext(new LoadProgress(LoadStatus.InProgress, "Updating Data Storage"));
-                await migrator.MigrateAsync(token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            _progress.OnNext(new LoadProgress(LoadStatus.InProgress, "Updating Data Storage"));
+            await migrator.MigrateAsync(token).ConfigureAwait(false);
 
-                token.ThrowIfCancellationRequested();
-                _progress.OnNext(new LoadProgress(LoadStatus.InProgress, "Loading Application Data"));
-                await cacheLoader.LoadApplicationCacheAsync(token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            _progress.OnNext(new LoadProgress(LoadStatus.InProgress, "Loading Application Data"));
+            await cacheLoader.LoadApplicationCacheAsync(token).ConfigureAwait(false);
 
-                token.ThrowIfCancellationRequested();
-                _progress.OnNext(new LoadProgress(LoadStatus.InProgress, "Loading Ping Schedule"));
-                await scheduleLoader.LoadScheduleAsync(token).ConfigureAwait(false);
-            }, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            _progress.OnNext(new LoadProgress(LoadStatus.InProgress, "Loading Ping Schedule"));
+            await scheduleLoader.LoadScheduleAsync(token).ConfigureAwait(false);
 
             _progress.OnNext(new LoadProgress(LoadStatus.Success, "Ready"));
             _progress.OnCompleted();
+            return LoadStatus.Success;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             _progress.OnNext(new LoadProgress(LoadStatus.Cancelled, "Loading cancelled"));
             _progress.OnCompleted();
+            return LoadStatus.Cancelled;
         }
         catch (Exception ex)
         {
             _progress.OnNext(new LoadProgress(LoadStatus.Faulted, ex.ToString()));
             _progress.OnCompleted();
+            return LoadStatus.Faulted;
+        }
+        finally
+        {
+            stopwatch.Stop();
+            Debug.WriteLine($"Startup time: {stopwatch.Elapsed}");
         }
     }
 
