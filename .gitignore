@@ -368,5 +368,8 @@ FodyWeavers.xsd
 # agent stuff
 .agents/
 
-# linux stuff
-build.bash
+# local packaging / flatpak build outputs
+flatpak-build/
+flatpak-repo/
+.flatpak-builder/
+dist/

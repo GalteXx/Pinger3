@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pinger
+Comment=Ping gathering and monitoring tool
+Exec=pinger3
+Icon=pinger3
+Categories=Utility;
+Terminal=false
