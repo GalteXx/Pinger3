@@ -42,8 +42,8 @@
     </Window.DataTemplates>
 
     <Grid RowDefinitions="*,Auto">
-        <ScrollViewer Grid.Row="0" Padding="16">
-            <ItemsControl ItemsSource="{Binding Categories}">
+        <ScrollViewer Grid.Row="0">
+            <ItemsControl ItemsSource="{Binding Categories}" Padding="16">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Spacing="16" />
