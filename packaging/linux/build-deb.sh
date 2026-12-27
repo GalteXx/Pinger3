@@ -58,7 +58,6 @@ mkdir -p \
     "$ROOT/opt/$APP" \
     "$ROOT/usr/bin" \
     "$ROOT/usr/share/applications" \
-    "$ROOT/usr/share/icons/hicolor/32x32/apps" \
     "$ROOT/usr/share/icons/hicolor/256x256/apps" \
     "$ROOT/usr/share/pixmaps"
 
@@ -69,8 +68,6 @@ chmod 0755 "$ROOT/opt/$APP/$EXE"
 
 ln -s "/opt/$APP/$EXE" "$ROOT/usr/bin/$APP"
 
-install -Dm644 "$REPO_ROOT/Pinger3/Assets/icon.png" \
-    "$ROOT/usr/share/icons/hicolor/32x32/apps/$APP.png"
 install -Dm644 "$REPO_ROOT/Pinger3/Assets/icon.png" \
     "$ROOT/usr/share/icons/hicolor/256x256/apps/$APP.png"
 install -Dm644 "$REPO_ROOT/Pinger3/Assets/icon.png" \

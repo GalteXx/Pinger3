@@ -23,7 +23,7 @@ modules:
         exec /app/lib/pinger3/Pinger3 "$@"
         EOF
       - chmod +x /app/bin/pinger3
-      - install -Dm644 icon.png /app/share/icons/hicolor/32x32/apps/io.github.galtexx.Pinger3.png
+      - install -Dm644 icon.png /app/share/icons/hicolor/256x256/apps/io.github.galtexx.Pinger3.png
       - sed 's/^Icon=pinger3$/Icon=io.github.galtexx.Pinger3/' pinger3.desktop > io.github.galtexx.Pinger3.desktop
       - install -Dm644 io.github.galtexx.Pinger3.desktop /app/share/applications/io.github.galtexx.Pinger3.desktop
       - install -Dm644 io.github.galtexx.Pinger3.metainfo.xml /app/share/metainfo/io.github.galtexx.Pinger3.metainfo.xml
