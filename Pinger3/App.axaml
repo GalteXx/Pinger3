@@ -10,7 +10,7 @@
     </Application.DataTemplates>
     <Application.Styles>
         <StyleInclude Source="Themes/AppTheme.axaml" />
-        <StyleInclude Source="Assets\ControlDictionaries\PingDisplayStyles.axaml" />
+        <StyleInclude Source="TemplateControls/PingDisplay.axaml" />
         <StyleInclude Source="TemplateControls\TimeSpanPicker.axaml" />
         <StyleInclude Source="TemplateControls/Settings/SettingControls.axaml" />
     </Application.Styles>

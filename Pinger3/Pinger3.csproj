@@ -23,10 +23,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <AvaloniaXaml Remove="Assets\ControlDictionaries\PingDisplayStyles.axaml"/>
-    </ItemGroup>
-
-    <ItemGroup>
         <PackageReference Include="Avalonia"/>
         <PackageReference Include="Avalonia.Controls.DataGrid"/>
         <PackageReference Include="Avalonia.Desktop"/>
@@ -42,12 +38,6 @@
         <PackageReference Include="R3"/>
         <PackageReference Include="R3Extensions.Avalonia"/>
         <PackageReference Include="Tmds.DBus.Protocol"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <AvaloniaResource Update="Assets\ControlDictionaries\PingDisplayStyles.axaml">
-            <SubType>Designer</SubType>
-        </AvaloniaResource>
     </ItemGroup>
 
     <ItemGroup>

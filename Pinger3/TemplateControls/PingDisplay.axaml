@@ -1,15 +1,262 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="using:Pinger3.TemplateControls">
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Pinger3.TemplateControls"
+        xmlns:converters="using:Pinger3.Converters">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <converters:TimespanToStringConverter x:Key="TimespanToStringConverter" />
+            <converters:TimespanToBrushConverter x:Key="TimespanToBrushConverter" />
+        </ResourceDictionary>
+    </Styles.Resources>
+
     <Design.PreviewWith>
-        <controls:PingDisplay />
+        <StackPanel Orientation="Horizontal" Spacing="20" Margin="16">
+            <ThemeVariantScope RequestedThemeVariant="Light">
+                <Border Background="{DynamicResource SurfaceBrush}" Padding="16">
+                    <StackPanel Spacing="12" Width="160">
+                        <Border Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0">
+                            <StackPanel Margin="6,0">
+                                <controls:PingDisplay AddressName="Google DNS"
+                                                      Address="8.8.8.8"
+                                                      Ping="00:00:00.018"
+                                                      ResponseWaitingTime="00:00:00.420" />
+                                <Border BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="0,1,0,0">
+                                    <controls:PingDisplay AddressName="Cloudflare"
+                                                          Address="1.1.1.1"
+                                                          Ping="00:00:00.065"
+                                                          ResponseWaitingTime="00:00:01.200" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0">
+                            <StackPanel Margin="6,0">
+                                <controls:PingDisplay Classes="CompactPing"
+                                                      AddressName="Google DNS"
+                                                      Address="8.8.8.8"
+                                                      Ping="00:00:00.018" />
+                                <Border BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="0,1,0,0">
+                                    <controls:PingDisplay Classes="CompactResponseTime"
+                                                          AddressName="Cloudflare"
+                                                          Address="1.1.1.1"
+                                                          ResponseWaitingTime="00:00:00.085" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0"
+                                HorizontalAlignment="Left">
+                            <StackPanel Margin="6,0">
+                                <controls:PingDisplay Classes="ResponseTimeOnly"
+                                                      ResponseWaitingTime="00:00:00.024" />
+                                <Border BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="0,1,0,0">
+                                    <controls:PingDisplay Classes="ResponseTimeOnly"
+                                                          ResponseWaitingTime="00:00:00.120" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </ThemeVariantScope>
+
+            <ThemeVariantScope RequestedThemeVariant="Dark">
+                <Border Background="{DynamicResource SurfaceBrush}" Padding="16">
+                    <StackPanel Spacing="12" Width="160">
+                        <Border Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0">
+                            <StackPanel Margin="6,0">
+                                <controls:PingDisplay AddressName="Google DNS"
+                                                      Address="8.8.8.8"
+                                                      Ping="00:00:00.018"
+                                                      ResponseWaitingTime="00:00:00.420" />
+                                <Border BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="0,1,0,0">
+                                    <controls:PingDisplay AddressName="Cloudflare"
+                                                          Address="1.1.1.1"
+                                                          Ping="00:00:00.065"
+                                                          ResponseWaitingTime="00:00:01.200" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0">
+                            <StackPanel Margin="6,0">
+                                <controls:PingDisplay Classes="CompactPing"
+                                                      AddressName="Google DNS"
+                                                      Address="8.8.8.8"
+                                                      Ping="00:00:00.018" />
+                                <Border BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="0,1,0,0">
+                                    <controls:PingDisplay Classes="CompactResponseTime"
+                                                          AddressName="Cloudflare"
+                                                          Address="1.1.1.1"
+                                                          ResponseWaitingTime="00:00:00.085" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0"
+                                HorizontalAlignment="Left">
+                            <StackPanel Margin="6,0">
+                                <controls:PingDisplay Classes="ResponseTimeOnly"
+                                                      ResponseWaitingTime="00:00:00.024" />
+                                <Border BorderBrush="{DynamicResource BorderDefaultBrush}"
+                                        BorderThickness="0,1,0,0">
+                                    <controls:PingDisplay Classes="ResponseTimeOnly"
+                                                          ResponseWaitingTime="00:00:00.120" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </ThemeVariantScope>
+        </StackPanel>
     </Design.PreviewWith>
-    <ControlTheme x:Key="{x:Type controls:PingDisplay}"
-                  TargetType="controls:PingDisplay">
+
+    <!-- Base / Default variant -->
+    <Style Selector="controls|PingDisplay">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="4,6" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+
         <Setter Property="Template">
             <ControlTemplate>
-                <ContentPresenter />
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}"
+                        ClipToBounds="True">
+                    <StackPanel Spacing="2">
+                        <TextBlock Name="PartName"
+                                   Classes="ping-name"
+                                   Text="{TemplateBinding AddressName}" />
+                        <TextBlock Name="PartAddress"
+                                   Classes="ping-address"
+                                   Text="{TemplateBinding Address}" />
+
+                        <Grid Name="PartPing"
+                              Classes="ping-metric"
+                              ColumnDefinitions="Auto,Auto,*">
+                            <Border Grid.Column="0"
+                                    Classes="ping-status-dot"
+                                    Background="{TemplateBinding Ping, Converter={StaticResource TimespanToBrushConverter}}" />
+                            <TextBlock Grid.Column="1"
+                                       Classes="ping-metric-label"
+                                       Text="Ping" />
+                            <TextBlock Grid.Column="2"
+                                       Classes="ping-metric-value"
+                                       Text="{TemplateBinding Ping, Converter={StaticResource TimespanToStringConverter}}" />
+                        </Grid>
+
+                        <Grid Name="PartResponse"
+                              Classes="ping-metric"
+                              ColumnDefinitions="Auto,Auto,*">
+                            <Border Grid.Column="0"
+                                    Classes="ping-status-dot"
+                                    Background="{TemplateBinding ResponseWaitingTime, Converter={StaticResource TimespanToBrushConverter}}" />
+                            <TextBlock Grid.Column="1"
+                                       Classes="ping-metric-label"
+                                       Text="Wait" />
+                            <TextBlock Grid.Column="2"
+                                       Classes="ping-metric-value"
+                                       Text="{TemplateBinding ResponseWaitingTime, Converter={StaticResource TimespanToStringConverter}}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
             </ControlTemplate>
         </Setter>
-    </ControlTheme>
-</ResourceDictionary>
+
+        <Style Selector="^ /template/ TextBlock.ping-name">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+        </Style>
+
+        <Style Selector="^ /template/ TextBlock.ping-address">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundMutedBrush}" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+        </Style>
+
+        <Style Selector="^ /template/ Border.ping-status-dot">
+            <Setter Property="Width" Value="5" />
+            <Setter Property="Height" Value="5" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+
+        <Style Selector="^ /template/ TextBlock.ping-metric-label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundMutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+
+        <Style Selector="^ /template/ TextBlock.ping-metric-value">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="FontFeatures" Value="tnum" />
+        </Style>
+    </Style>
+
+    <Style Selector="controls|PingDisplay.CompactPing">
+        <Setter Property="Padding" Value="4,5" />
+
+        <Style Selector="^ /template/ TextBlock#PartAddress, ^ /template/ Grid#PartResponse, ^ /template/ TextBlock.ping-metric-label">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^ /template/ TextBlock.ping-metric-value">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </Style>
+
+    <Style Selector="controls|PingDisplay.CompactResponseTime">
+        <Setter Property="Padding" Value="4,5" />
+
+        <Style Selector="^ /template/ TextBlock#PartAddress, ^ /template/ Grid#PartPing, ^ /template/ TextBlock.ping-metric-label">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^ /template/ TextBlock.ping-metric-value">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </Style>
+
+    <Style Selector="controls|PingDisplay.ResponseTimeOnly">
+        <Setter Property="Padding" Value="4,4" />
+
+        <Style Selector="^ /template/ TextBlock#PartName, ^ /template/ TextBlock#PartAddress, ^ /template/ Grid#PartPing, ^ /template/ TextBlock.ping-metric-label">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^ /template/ TextBlock.ping-metric-value">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </Style>
+</Styles>
