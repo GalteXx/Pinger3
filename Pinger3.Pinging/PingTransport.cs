@@ -29,7 +29,7 @@ internal sealed class PingTransport : IPingTransport
 
         return reply?.Status switch
         {
-            IPStatus.Success => TimeSpan.FromMicroseconds(reply.RoundtripTime),
+            IPStatus.Success => TimeSpan.FromMilliseconds(reply.RoundtripTime),
             IPStatus.TimedOut => TimeSpan.MaxValue,
             IPStatus.TimeExceeded => TimeSpan.MaxValue,
             _ => TimeSpan.FromSeconds(-1)
