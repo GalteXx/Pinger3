@@ -18,6 +18,8 @@ internal sealed class LoadingWindowViewModelDesign : ObservableObject, ILoadingW
             });
     }
 
+    public IRelayCommand OpenGitHubIssuesCommand { get; } = new RelayCommand(() => { });
+
     public ReadOnlyObservableCollection<string> CompletedSteps { get; }
 
     public string? CurrentStep => "Loading Ping Schedule";
@@ -29,8 +31,6 @@ internal sealed class LoadingWindowViewModelDesign : ObservableObject, ILoadingW
     public string ActionButtonText => "Cancel";
 
     public IRelayCommand CancelCommand { get; } = new RelayCommand(() => { });
-
-    public IRelayCommand OpenGitHubIssuesCommand { get; } = new RelayCommand(() => { });
 
     public event EventHandler? OpenGitHubIssuesRequested
     {

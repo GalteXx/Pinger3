@@ -41,7 +41,10 @@ public sealed record TimeSpanFormat
 
     public long LargestUnitTicks => GetTicksPerUnit(LargestUnit);
 
-    public bool Contains(TimeSpanUnit unit) => unit <= LargestUnit && unit >= SmallestUnit;
+    public bool Contains(TimeSpanUnit unit)
+    {
+        return unit <= LargestUnit && unit >= SmallestUnit;
+    }
 
     public static TimeSpanFormat InferFromMaximum(TimeSpan? maximum)
     {
@@ -55,14 +58,17 @@ public sealed record TimeSpanFormat
         return MillisecondsOnly;
     }
 
-    public static long GetTicksPerUnit(TimeSpanUnit unit) => unit switch
+    public static long GetTicksPerUnit(TimeSpanUnit unit)
     {
-        TimeSpanUnit.Hours => TimeSpan.TicksPerHour,
-        TimeSpanUnit.Minutes => TimeSpan.TicksPerMinute,
-        TimeSpanUnit.Seconds => TimeSpan.TicksPerSecond,
-        TimeSpanUnit.Milliseconds => TimeSpan.TicksPerMillisecond,
-        _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, null)
-    };
+        return unit switch
+        {
+            TimeSpanUnit.Hours => TimeSpan.TicksPerHour,
+            TimeSpanUnit.Minutes => TimeSpan.TicksPerMinute,
+            TimeSpanUnit.Seconds => TimeSpan.TicksPerSecond,
+            TimeSpanUnit.Milliseconds => TimeSpan.TicksPerMillisecond,
+            _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, null)
+        };
+    }
 
     public static bool TryParse(string? text, [MaybeNullWhen(false)] out TimeSpanFormat format)
     {

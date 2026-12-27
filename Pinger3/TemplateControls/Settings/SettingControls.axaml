@@ -287,8 +287,8 @@
                                            Foreground="{DynamicResource ForegroundMutedBrush}" />
                             </StackPanel>
                         </Border>
-                            <ItemsPresenter Name="PART_ItemsPresenter" Margin="20, 0"
-                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        <ItemsPresenter Name="PART_ItemsPresenter" Margin="20, 0"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
                     </StackPanel>
                 </Border>
             </ControlTemplate>

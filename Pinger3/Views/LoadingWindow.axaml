@@ -94,7 +94,7 @@
                 <Button Content="Open GitHub Issues"
                         IsVisible="{Binding HasError}"
                         BorderBrush="{DynamicResource AccentBrush}"
-                        Click="OnOpenGitHubIssuesRequested"/>
+                        Click="OnOpenGitHubIssuesRequested" />
                 <Button Content="{Binding ActionButtonText}"
                         Command="{Binding CancelCommand}" />
             </StackPanel>

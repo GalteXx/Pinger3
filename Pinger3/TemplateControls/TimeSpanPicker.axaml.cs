@@ -126,7 +126,7 @@ public sealed class TimeSpanPicker : TemplatedControl
         AttachSegmentHandlers();
         UpdateSegmentVisibility();
         UpdateWarning();
-        SyncSegmentsFromValue(forceAll: true);
+        SyncSegmentsFromValue(true);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -139,7 +139,7 @@ public sealed class TimeSpanPicker : TemplatedControl
         {
             UpdateSegmentVisibility();
             UpdateWarning();
-            SyncSegmentsFromValue(forceAll: true);
+            SyncSegmentsFromValue(true);
             return;
         }
 
@@ -147,7 +147,7 @@ public sealed class TimeSpanPicker : TemplatedControl
         {
             UpdateWarning();
             if (!_syncing)
-                SyncSegmentsFromValue(forceAll: false);
+                SyncSegmentsFromValue(false);
             return;
         }
 
@@ -191,16 +191,15 @@ public sealed class TimeSpanPicker : TemplatedControl
         var format = EffectiveFormat;
 
         for (var i = 0; i < SegmentSpecs.Length; i++)
-        {
             if (_segmentBoxes[i] is { } box)
                 box.IsVisible = format.Contains(SegmentSpecs[i].Unit);
-        }
 
         if (_hoursSeparator is not null)
             _hoursSeparator.IsVisible = format.Contains(TimeSpanUnit.Hours) && format.Contains(TimeSpanUnit.Minutes);
 
         if (_minutesSeparator is not null)
-            _minutesSeparator.IsVisible = format.Contains(TimeSpanUnit.Minutes) && format.Contains(TimeSpanUnit.Seconds);
+            _minutesSeparator.IsVisible =
+                format.Contains(TimeSpanUnit.Minutes) && format.Contains(TimeSpanUnit.Seconds);
 
         if (_secondsSeparator is not null)
             _secondsSeparator.IsVisible = format.Contains(TimeSpanUnit.Milliseconds);
@@ -300,7 +299,7 @@ public sealed class TimeSpanPicker : TemplatedControl
                     : FindNextVisibleSegment(index);
                 if (target >= 0)
                 {
-                    FocusSegment(target, selectAll: true);
+                    FocusSegment(target, true);
                     e.Handled = true;
                 }
 
@@ -312,7 +311,7 @@ public sealed class TimeSpanPicker : TemplatedControl
                 var prev = FindPreviousVisibleSegment(index);
                 if (prev >= 0)
                 {
-                    FocusSegment(prev, selectAll: false, caretAtEnd: true);
+                    FocusSegment(prev, false, true);
                     e.Handled = true;
                 }
 
@@ -324,7 +323,7 @@ public sealed class TimeSpanPicker : TemplatedControl
                 var next = FindNextVisibleSegment(index);
                 if (next >= 0)
                 {
-                    FocusSegment(next, selectAll: false, caretAtEnd: false);
+                    FocusSegment(next, false, false);
                     e.Handled = true;
                 }
 
@@ -340,10 +339,10 @@ public sealed class TimeSpanPicker : TemplatedControl
                     if (prevText.Length > 0)
                     {
                         SetSegmentText(prevBox, prevText[..^1], prevText.Length - 1);
-                        CommitFromUserSegments(allowBelowMinimum: true, activeIndex: prev);
+                        CommitFromUserSegments(true, prev);
                     }
 
-                    FocusSegment(prev, selectAll: false, caretAtEnd: true);
+                    FocusSegment(prev, false, true);
                     e.Handled = true;
                 }
 
@@ -359,10 +358,10 @@ public sealed class TimeSpanPicker : TemplatedControl
                     if (nextText.Length > 0)
                     {
                         SetSegmentText(nextBox, nextText[1..], 0);
-                        CommitFromUserSegments(allowBelowMinimum: true, activeIndex: next);
+                        CommitFromUserSegments(true, next);
                     }
 
-                    FocusSegment(next, selectAll: false, caretAtEnd: false);
+                    FocusSegment(next, false, false);
                     e.Handled = true;
                 }
 
@@ -381,8 +380,8 @@ public sealed class TimeSpanPicker : TemplatedControl
 
             case Key.Enter:
             {
-                CommitFromUserSegments(allowBelowMinimum: false);
-                SyncSegmentsFromValue(forceAll: true);
+                CommitFromUserSegments(false);
+                SyncSegmentsFromValue(true);
                 box.SelectAll();
                 e.Handled = true;
                 break;
@@ -407,7 +406,7 @@ public sealed class TimeSpanPicker : TemplatedControl
         {
             var next = FindNextVisibleSegment(index);
             if (next >= 0)
-                FocusSegment(next, selectAll: true);
+                FocusSegment(next, true);
 
             e.Handled = true;
             return;
@@ -439,14 +438,12 @@ public sealed class TimeSpanPicker : TemplatedControl
         if (sanitized.Length > 0 &&
             int.TryParse(sanitized, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) &&
             parsed > segmentMax)
-        {
             sanitized = segmentMax.ToString(CultureInfo.InvariantCulture);
-        }
 
         if (!string.Equals(raw, sanitized, StringComparison.Ordinal))
             SetSegmentText(box, sanitized, Math.Min(box.CaretIndex, sanitized.Length));
 
-        CommitFromUserSegments(allowBelowMinimum: true, activeIndex: index);
+        CommitFromUserSegments(true, index);
     }
 
     private void OnSegmentLostFocus(object? sender, RoutedEventArgs e)
@@ -521,7 +518,7 @@ public sealed class TimeSpanPicker : TemplatedControl
         }
 
         SetSegmentText(box, candidate, nextCaret);
-        CommitFromUserSegments(allowBelowMinimum: true, activeIndex: index);
+        CommitFromUserSegments(true, index);
 
         var format = EffectiveFormat;
         var isBoundedWidth = SegmentSpecs[index].Unit != format.LargestUnit || Maximum is not null;
@@ -529,7 +526,7 @@ public sealed class TimeSpanPicker : TemplatedControl
         {
             var next = FindNextVisibleSegment(index);
             if (next >= 0)
-                FocusSegment(next, selectAll: true);
+                FocusSegment(next, true);
         }
     }
 
@@ -538,12 +535,12 @@ public sealed class TimeSpanPicker : TemplatedControl
         var spec = SegmentSpecs[index];
         var (effectiveMin, effectiveMax) = GetEffectiveBounds();
         var baseValue = AssembleVisibleTimeSpan();
-        var deltaTicks = (long)deltaUnits * spec.UnitTicks;
+        var deltaTicks = deltaUnits * spec.UnitTicks;
         var candidateTicks = SaturatingAdd(baseValue.Ticks, deltaTicks);
         var clamped = ClampToBounds(new TimeSpan(candidateTicks), effectiveMin, effectiveMax);
 
         AssignUserValue(clamped);
-        SyncSegmentsFromValue(forceAll: true);
+        SyncSegmentsFromValue(true);
 
         if (_segmentBoxes[index] is { } box)
             box.SelectAll();
@@ -557,7 +554,7 @@ public sealed class TimeSpanPicker : TemplatedControl
         if (effectiveMax is { } max && assembled > max)
         {
             AssignUserValue(max);
-            SyncSegmentsFromValue(forceAll: activeIndex is null, skipIndex: activeIndex);
+            SyncSegmentsFromValue(activeIndex is null, activeIndex);
             return;
         }
 
@@ -567,7 +564,7 @@ public sealed class TimeSpanPicker : TemplatedControl
                 return;
 
             AssignUserValue(effectiveMin);
-            SyncSegmentsFromValue(forceAll: true);
+            SyncSegmentsFromValue(true);
             return;
         }
 
@@ -580,9 +577,9 @@ public sealed class TimeSpanPicker : TemplatedControl
         var projectedCurrent = ProjectVisibleTimeSpan(Value);
 
         if (assembled != projectedCurrent)
-            CommitFromUserSegments(allowBelowMinimum: false);
+            CommitFromUserSegments(false);
 
-        SyncSegmentsFromValue(forceAll: true);
+        SyncSegmentsFromValue(true);
     }
 
     private void AssignUserValue(TimeSpan value)
@@ -621,12 +618,12 @@ public sealed class TimeSpanPicker : TemplatedControl
         if (!TryParsePastedTimeSpan(trimmed, EffectiveFormat, out var parsed))
             return;
 
-        var truncatedTicks = (parsed.Ticks / EffectiveFormat.SmallestUnitTicks) * EffectiveFormat.SmallestUnitTicks;
+        var truncatedTicks = parsed.Ticks / EffectiveFormat.SmallestUnitTicks * EffectiveFormat.SmallestUnitTicks;
         var (effectiveMin, effectiveMax) = GetEffectiveBounds();
         var clamped = ClampToBounds(new TimeSpan(truncatedTicks), effectiveMin, effectiveMax);
 
         AssignUserValue(clamped);
-        SyncSegmentsFromValue(forceAll: true);
+        SyncSegmentsFromValue(true);
     }
 
     private TimeSpan AssembleVisibleTimeSpan()
@@ -641,7 +638,7 @@ public sealed class TimeSpanPicker : TemplatedControl
                 continue;
 
             var value = ParseSegmentText(box.Text);
-            totalTicks = SaturatingAdd(totalTicks, (long)value * spec.UnitTicks);
+            totalTicks = SaturatingAdd(totalTicks, value * spec.UnitTicks);
         }
 
         return new TimeSpan(totalTicks);
@@ -660,7 +657,7 @@ public sealed class TimeSpanPicker : TemplatedControl
                 continue;
 
             var segmentValue = ExtractSegmentValue(nonNegativeTicks, spec, format.LargestUnit);
-            totalTicks = SaturatingAdd(totalTicks, (long)segmentValue * spec.UnitTicks);
+            totalTicks = SaturatingAdd(totalTicks, segmentValue * spec.UnitTicks);
         }
 
         return new TimeSpan(totalTicks);
@@ -712,9 +709,9 @@ public sealed class TimeSpanPicker : TemplatedControl
         return spec.Unit switch
         {
             TimeSpanUnit.Hours => (int)(nonNegativeTicks / TimeSpan.TicksPerHour),
-            TimeSpanUnit.Minutes => (int)((nonNegativeTicks / TimeSpan.TicksPerMinute) % 60),
-            TimeSpanUnit.Seconds => (int)((nonNegativeTicks / TimeSpan.TicksPerSecond) % 60),
-            TimeSpanUnit.Milliseconds => (int)((nonNegativeTicks / TimeSpan.TicksPerMillisecond) % 1000),
+            TimeSpanUnit.Minutes => (int)(nonNegativeTicks / TimeSpan.TicksPerMinute % 60),
+            TimeSpanUnit.Seconds => (int)(nonNegativeTicks / TimeSpan.TicksPerSecond % 60),
+            TimeSpanUnit.Milliseconds => (int)(nonNegativeTicks / TimeSpan.TicksPerMillisecond % 1000),
             _ => 0
         };
     }
@@ -747,7 +744,7 @@ public sealed class TimeSpanPicker : TemplatedControl
             return;
         }
 
-        var caret = caretAtEnd ? (box.Text?.Length ?? 0) : 0;
+        var caret = caretAtEnd ? box.Text?.Length ?? 0 : 0;
         box.SelectionStart = caret;
         box.SelectionEnd = caret;
         box.CaretIndex = caret;
@@ -756,10 +753,8 @@ public sealed class TimeSpanPicker : TemplatedControl
     private int FindSegmentIndex(TextBox box)
     {
         for (var i = 0; i < _segmentBoxes.Length; i++)
-        {
             if (ReferenceEquals(_segmentBoxes[i], box))
                 return i;
-        }
 
         return -1;
     }
@@ -767,10 +762,8 @@ public sealed class TimeSpanPicker : TemplatedControl
     private int FindPreviousVisibleSegment(int currentIndex)
     {
         for (var i = currentIndex - 1; i >= 0; i--)
-        {
             if (_segmentBoxes[i] is { IsVisible: true })
                 return i;
-        }
 
         return -1;
     }
@@ -778,10 +771,8 @@ public sealed class TimeSpanPicker : TemplatedControl
     private int FindNextVisibleSegment(int currentIndex)
     {
         for (var i = currentIndex + 1; i < _segmentBoxes.Length; i++)
-        {
             if (_segmentBoxes[i] is { IsVisible: true })
                 return i;
-        }
 
         return -1;
     }
@@ -830,7 +821,8 @@ public sealed class TimeSpanPicker : TemplatedControl
 
             if (colonParts.Length == 2)
             {
-                result = format.LargestUnit == TimeSpanUnit.Hours && format.SmallestUnit == TimeSpanUnit.Minutes && fractionalPart is null
+                result = format.LargestUnit == TimeSpanUnit.Hours && format.SmallestUnit == TimeSpanUnit.Minutes &&
+                         fractionalPart is null
                     ? new TimeSpan(0, numbers[0], numbers[1], 0, 0)
                     : new TimeSpan(0, 0, numbers[0], numbers[1], ms);
                 return true;
@@ -850,10 +842,8 @@ public sealed class TimeSpanPicker : TemplatedControl
     {
         values = new int[parts.Count];
         for (var i = 0; i < parts.Count; i++)
-        {
             if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out values[i]))
                 return false;
-        }
 
         return true;
     }
@@ -874,10 +864,8 @@ public sealed class TimeSpanPicker : TemplatedControl
     private static bool AreAllAsciiDigits(string text)
     {
         foreach (var ch in text)
-        {
             if (!char.IsAsciiDigit(ch))
                 return false;
-        }
 
         return text.Length > 0;
     }
@@ -890,10 +878,8 @@ public sealed class TimeSpanPicker : TemplatedControl
         var buffer = new char[text.Length];
         var length = 0;
         foreach (var ch in text)
-        {
             if (char.IsAsciiDigit(ch))
                 buffer[length++] = ch;
-        }
 
         return new string(buffer, 0, length);
     }

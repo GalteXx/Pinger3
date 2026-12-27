@@ -167,7 +167,8 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
-        <Style Selector="^ /template/ Button.timespan-warning-badge:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style
+            Selector="^ /template/ Button.timespan-warning-badge:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource WarningBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
         </Style>

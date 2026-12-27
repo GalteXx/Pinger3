@@ -230,7 +230,8 @@
     <Style Selector="controls|PingDisplay.CompactPing">
         <Setter Property="Padding" Value="4,5" />
 
-        <Style Selector="^ /template/ TextBlock#PartAddress, ^ /template/ Grid#PartResponse, ^ /template/ TextBlock.ping-metric-label">
+        <Style
+            Selector="^ /template/ TextBlock#PartAddress, ^ /template/ Grid#PartResponse, ^ /template/ TextBlock.ping-metric-label">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="^ /template/ TextBlock.ping-metric-value">
@@ -241,7 +242,8 @@
     <Style Selector="controls|PingDisplay.CompactResponseTime">
         <Setter Property="Padding" Value="4,5" />
 
-        <Style Selector="^ /template/ TextBlock#PartAddress, ^ /template/ Grid#PartPing, ^ /template/ TextBlock.ping-metric-label">
+        <Style
+            Selector="^ /template/ TextBlock#PartAddress, ^ /template/ Grid#PartPing, ^ /template/ TextBlock.ping-metric-label">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="^ /template/ TextBlock.ping-metric-value">
@@ -252,7 +254,8 @@
     <Style Selector="controls|PingDisplay.ResponseTimeOnly">
         <Setter Property="Padding" Value="4,4" />
 
-        <Style Selector="^ /template/ TextBlock#PartName, ^ /template/ TextBlock#PartAddress, ^ /template/ Grid#PartPing, ^ /template/ TextBlock.ping-metric-label">
+        <Style
+            Selector="^ /template/ TextBlock#PartName, ^ /template/ TextBlock#PartAddress, ^ /template/ Grid#PartPing, ^ /template/ TextBlock.ping-metric-label">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="^ /template/ TextBlock.ping-metric-value">

@@ -23,14 +23,14 @@ public sealed class ThemeSwitcher : IDisposable
             .Subscribe(ApplyTheme);
     }
 
-    public void ApplyCurrentTheme()
-    {
-        ApplyTheme(_settingsRepository.Get(SettingsRegistry.General.Theme));
-    }
-
     public void Dispose()
     {
         _subscription.Dispose();
+    }
+
+    public void ApplyCurrentTheme()
+    {
+        ApplyTheme(_settingsRepository.Get(SettingsRegistry.General.Theme));
     }
 
     private static void ApplyTheme(string theme)

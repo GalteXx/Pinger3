@@ -29,7 +29,8 @@ internal sealed class TimeSpanToLargestUnitConverter : IValueConverter
         var ms = milliseconds == 0 ? "0" : milliseconds.ToString("D3", CultureInfo.InvariantCulture);
 
         if (days > 0)
-            return string.Create(CultureInfo.InvariantCulture, $"{prefix}{days} {hours:D2}:{minutes:D2}:{seconds:D2}.{ms}");
+            return string.Create(CultureInfo.InvariantCulture,
+                $"{prefix}{days} {hours:D2}:{minutes:D2}:{seconds:D2}.{ms}");
         if (hours > 0)
             return string.Create(CultureInfo.InvariantCulture, $"{prefix}{hours}:{minutes:D2}:{seconds:D2}.{ms}");
         if (minutes > 0)

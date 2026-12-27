@@ -47,6 +47,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="ViewModels\Design\Settings\" />
+        <Folder Include="ViewModels\Design\Settings\"/>
     </ItemGroup>
 </Project>

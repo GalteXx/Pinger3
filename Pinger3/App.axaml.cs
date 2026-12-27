@@ -62,6 +62,7 @@ public class App : Application
             var loadingWindow = loadingScope.ServiceProvider.GetRequiredService<LoadingWindow>();
 
             var windowClosed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
             void OnLoadingWindowClosed(object? sender, EventArgs e)
             {
                 loader.Cancel();

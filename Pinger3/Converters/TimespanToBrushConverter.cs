@@ -13,7 +13,7 @@ internal class TimespanToBrushConverter : IValueConverter
         if (targetType != typeof(IBrush))
             return BindingNotification.UnsetValue;
 
-        if(value is null)
+        if (value is null)
             return new SolidColorBrush(Colors.Gray);
 
         if (value is not TimeSpan timeSpan)

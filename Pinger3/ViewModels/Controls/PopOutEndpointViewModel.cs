@@ -8,19 +8,18 @@ namespace Pinger3.ViewModels.Controls;
 public partial class PopoutEndpointViewModel(string id, string address, string name)
     : ObservableObject, IPopoutEndpointViewModel
 {
-    [ObservableProperty]
-    public partial string Address { get; set; } = address;
-
     private DateTime _lastPingTime;
 
-    [ObservableProperty]
-    public partial string Name { get; set; } = name;
-    [ObservableProperty]
-    public partial TimeSpan? Ping { get; set; }
-
     private bool _pingInProgress;
-    [ObservableProperty]
-    public partial TimeSpan? TimeSinceLastRequest { get; set; }
+
+    [ObservableProperty] public partial string Address { get; set; } = address;
+
+    [ObservableProperty] public partial string Name { get; set; } = name;
+
+    [ObservableProperty] public partial TimeSpan? Ping { get; set; }
+
+    [ObservableProperty] public partial TimeSpan? TimeSinceLastRequest { get; set; }
+
     public string Id { get; } = id;
 
 
