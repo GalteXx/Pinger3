@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.galtexx.Pinger3</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>Pinger</name>
+  <summary>Ping gathering and monitoring tool</summary>
+  <description>
+    <p>
+      Pinger3 is a lightweight desktop utility for monitoring network endpoints
+      and tracking ping response times.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.galtexx.Pinger3.desktop</launchable>
+  <url type="homepage">https://github.com/GalteXx/Pinger3</url>
+  <developer id="io.github.galtexx">
+    <name>GalTeXx</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+</component>

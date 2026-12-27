@@ -58,15 +58,23 @@ mkdir -p \
     "$ROOT/opt/$APP" \
     "$ROOT/usr/bin" \
     "$ROOT/usr/share/applications" \
-    "$ROOT/usr/share/icons/hicolor/32x32/apps"
+    "$ROOT/usr/share/icons/hicolor/32x32/apps" \
+    "$ROOT/usr/share/icons/hicolor/256x256/apps" \
+    "$ROOT/usr/share/pixmaps"
 
 cp -a "$PUBLISH_DIR/." "$ROOT/opt/$APP/"
-chmod +x "$ROOT/opt/$APP/$EXE"
+find "$ROOT" -type d -exec chmod 0755 {} +
+find "$ROOT/opt/$APP" -type f -exec chmod 0644 {} +
+chmod 0755 "$ROOT/opt/$APP/$EXE"
 
 ln -s "/opt/$APP/$EXE" "$ROOT/usr/bin/$APP"
 
 install -Dm644 "$REPO_ROOT/Pinger3/Assets/icon.png" \
     "$ROOT/usr/share/icons/hicolor/32x32/apps/$APP.png"
+install -Dm644 "$REPO_ROOT/Pinger3/Assets/icon.png" \
+    "$ROOT/usr/share/icons/hicolor/256x256/apps/$APP.png"
+install -Dm644 "$REPO_ROOT/Pinger3/Assets/icon.png" \
+    "$ROOT/usr/share/pixmaps/$APP.png"
 
 install -Dm644 "$SCRIPT_DIR/pinger3.desktop" \
     "$ROOT/usr/share/applications/$APP.desktop"
@@ -81,6 +89,8 @@ Priority: optional
 Description: Ping gathering and monitoring tool
 Depends: libc6, libfontconfig1, libx11-6, libice6, libsm6
 EOF
+
+chmod 0644 "$ROOT/DEBIAN/control"
 
 mkdir -p "$OUTPUT_DIR"
 OUT_FILE="$OUTPUT_DIR/${APP}_${VERSION}_${ARCH}.deb"
