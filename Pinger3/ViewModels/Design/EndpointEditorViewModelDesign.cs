@@ -4,14 +4,18 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using Pinger3.Core.Models;
 using Pinger3.ViewModels.Controls;
-using Pinger3.ViewModels.Design;
+using Pinger3.ViewModels.PageViewModels;
 
-namespace Pinger3.ViewModels.PageViewModels;
+namespace Pinger3.ViewModels.Design;
 
 public class EndpointEditorViewModelDesign : IEndpointEditorViewModel
 {
     private readonly IPingingTargetViewModel _viewModel = new PingingTargetViewModelDesign();
-    public event PropertyChangedEventHandler? PropertyChanged;
+    public event PropertyChangedEventHandler? PropertyChanged
+    {
+        add { }
+        remove { }
+    }
     public string EndpointId => _viewModel.Id;
 
     public string EndpointName
@@ -43,5 +47,9 @@ public class EndpointEditorViewModelDesign : IEndpointEditorViewModel
         throw new NotImplementedException();
     }
 
-    public event EventHandler? OperationFinished;
+    public event EventHandler? OperationFinished
+    {
+        add { }
+        remove { }
+    }
 }

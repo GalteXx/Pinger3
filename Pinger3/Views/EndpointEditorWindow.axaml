@@ -3,6 +3,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Pinger3.ViewModels.PageViewModels"
+        xmlns:vmd="using:Pinger3.ViewModels.Design"
         xmlns:ctrls="using:Pinger3.TemplateControls"
         mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="230"
         MinWidth="400" MinHeight="230"
@@ -11,7 +12,7 @@
         x:DataType="vm:IEndpointEditorViewModel"
         Title="Edit Endpoint">
     <Design.DataContext>
-        <vm:EndpointEditorViewModelDesign />
+        <vmd:EndpointEditorViewModelDesign />
     </Design.DataContext>
     <StackPanel Margin="10" Spacing="5">
         <StackPanel.Styles>

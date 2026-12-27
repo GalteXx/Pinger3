@@ -46,6 +46,11 @@
         </Compile>
     </ItemGroup>
 
+    <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+        <Compile Remove="ViewModels\Design\**"/>
+        <None Include="ViewModels\Design\**"/>
+    </ItemGroup>
+
     <ItemGroup>
         <Folder Include="ViewModels\Design\Settings\"/>
     </ItemGroup>
