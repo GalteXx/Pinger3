@@ -364,3 +364,9 @@ FodyWeavers.xsd
 
 #rider stuff
 .idea/
+
+# agent stuff
+.agents/
+
+# linux stuff
+build.bash
