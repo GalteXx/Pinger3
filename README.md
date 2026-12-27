@@ -1,12 +1,11 @@
 ### Configuration
-All Endpoints Configuration is now handled via UI, and are stored in .sqlite database file
+Software for scheduling and observing Pings to multiple (a lot) endpoints, wrapped into neat simplistic UI. \
+Your endpoints and preferences are stored persistently.
 
-Your old .xml files will be migrated to sql and discarded upon launch of new verion. The UI itself should be pretty selfexplanatory.
-
-Settings/Preferences window was removed, it will be brought back in the next update, with more flexible personalization options.
+Comes with a little customizable widget to display most important endpoints always on top.
 
 #### TODO:
  - [x] ~~Move Endpoint Configuration to UI~~
- - [ ] Return Personalization options
+ - [x] Return Personalization options
  - [ ] Ping storage and timespan graph building
  - [ ] Tracking Per proccess-to-endpoint traffic usage
