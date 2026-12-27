@@ -63,7 +63,9 @@
                         <DataTemplate>
                             <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
                                       IsChecked="{Binding IsActive, Mode=TwoWay}"
-                                      Command="{Binding #MainWindowInstance.DataContext.TogglePingingCommand}"
+                                      Command="{Binding #MainWindowInstance
+                                      .((vm:IMainWindowViewModel)DataContext).TogglePingingCommand,
+                                       FallbackValue={x:Null}}"
                                       CommandParameter="{Binding Id}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -73,7 +75,9 @@
                         <DataTemplate>
                             <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
                                       IsChecked="{Binding IsPopout, Mode=TwoWay}"
-                                      Command="{Binding #MainWindowInstance.DataContext.TogglePopoutCommand}"
+                                      Command="{Binding #MainWindowInstance
+                                      .((vm:IMainWindowViewModel)DataContext).TogglePopoutCommand,
+                                      FallbackValue={x:Null}}"
                                       CommandParameter="{Binding Id}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -84,7 +88,7 @@
                             <Button Padding="5, 3"
                                     HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Content="Edit"
-                                    Command="{Binding #MainWindowInstance.DataContext.EditEndpointCommand}"
+                                    Command="{Binding #MainWindowInstance.((vm:IMainWindowViewModel)DataContext).EditEndpointCommand, FallbackValue={x:Null}}"
                                     CommandParameter="{Binding Id}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>

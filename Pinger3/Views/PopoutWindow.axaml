@@ -40,7 +40,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="ctrlVm:IPopoutEndpointViewModel">
                     <controls:PingDisplay IsHitTestVisible="False"
-                                          StyleClasses="{Binding #PopoutWindowInstance.DataContext.EndpointStyle}"
+                                          StyleClasses="{Binding #PopoutWindowInstance.((vm:IPopoutWindowViewModel)DataContext).EndpointStyle, FallbackValue=''}"
                                           AddressName="{Binding Name}"
                                           Address="{Binding Address}"
                                           Ping="{Binding Ping}"
