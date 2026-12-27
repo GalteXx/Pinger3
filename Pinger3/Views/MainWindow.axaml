@@ -63,8 +63,7 @@
                         <DataTemplate>
                             <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
                                       IsChecked="{Binding IsActive, Mode=TwoWay}"
-                                      Command="{Binding #MainWindowInstance
-                                      .((vm:IMainWindowViewModel)DataContext).TogglePingingCommand,
+                                      Command="{Binding #MainWindowInstance.((vm:IMainWindowViewModel)DataContext).TogglePingingCommand,
                                        FallbackValue={x:Null}}"
                                       CommandParameter="{Binding Id}" />
                         </DataTemplate>
@@ -75,8 +74,7 @@
                         <DataTemplate>
                             <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
                                       IsChecked="{Binding IsPopout, Mode=TwoWay}"
-                                      Command="{Binding #MainWindowInstance
-                                      .((vm:IMainWindowViewModel)DataContext).TogglePopoutCommand,
+                                      Command="{Binding #MainWindowInstance.((vm:IMainWindowViewModel)DataContext).TogglePopoutCommand,
                                       FallbackValue={x:Null}}"
                                       CommandParameter="{Binding Id}" />
                         </DataTemplate>
